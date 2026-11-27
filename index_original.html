@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Territorio acústico de Grallaria ridgelyi · V13</title>
+<script>
+window.MathJax={
+  tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']],processEscapes:true},
+  svg:{fontCache:'global'}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--ink:#153c33;--muted:#60716b;--accent:#275d50;--orange:#ff6f00;--line:#d7e2de;--sidebar-w:310px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#edf3f0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-left:var(--sidebar-w);transition:padding-left .25s ease}
+body.sidebar-collapsed{padding-left:0}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);z-index:1100;padding:62px 15px 18px;background:#173f36;color:white;overflow-y:auto;transition:transform .25s ease;box-shadow:8px 0 24px rgba(0,0,0,.18)}
+body.sidebar-collapsed .sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+.sidebar h2{margin:0 0 10px;font-size:1.15rem}.sidebar a{display:block;color:white;text-decoration:none;padding:8px 10px;margin:3px 0;border-radius:8px;background:rgba(255,255,255,.07)}.sidebar a:hover{background:rgba(255,255,255,.17)}
+.sidebar-toggle{position:fixed;top:12px;left:12px;z-index:1200;border:0;border-radius:9px;padding:10px 12px;background:#173f36;color:white;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.hero{min-height:100dvh;display:grid;align-content:center;gap:16px;padding:clamp(24px,5vw,74px);color:white;background:linear-gradient(135deg,rgba(11,48,39,.94),rgba(39,93,80,.86)),radial-gradient(circle at 85% 15%,rgba(255,111,0,.35),transparent 34%)}
+.hero h1{max-width:1050px;margin:0;font-size:clamp(2rem,5vw,4.8rem);line-height:.98}.hero .author{font-size:1.05rem;font-weight:750;opacity:.96}.hero p{max-width:930px;margin:0;font-size:clamp(1rem,1.8vw,1.3rem);line-height:1.55}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;max-width:1100px}.kpi{padding:13px 15px;border:1px solid rgba(255,255,255,.24);border-radius:12px;background:rgba(255,255,255,.09);backdrop-filter:blur(8px)}.kpi strong{display:block;font-size:1.55rem}
+main{width:min(1600px,100%);margin:auto}.viewport-module{height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:10px clamp(8px,1.8vw,22px);overflow:hidden}.module-head{display:grid;gap:3px}.module-head h2{margin:0;font-size:clamp(1.05rem,2vw,1.55rem)}.module-head p{margin:0;color:var(--muted);font-size:clamp(.78rem,1.1vw,.96rem);line-height:1.35}
+.visual-frame{width:100%;height:100%;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:white;box-shadow:0 8px 24px rgba(20,60,51,.10)}.visual-frame iframe{display:block;width:100%;height:100%;min-height:0;border:0}.module-reading{min-height:0;padding:7px 10px;border-left:4px solid var(--orange);border-radius:6px;background:#fff8f1;font-size:clamp(.76rem,1vw,.92rem);line-height:1.35}
+.math-wrap{margin:0 clamp(8px,1.8vw,22px) 18px}details.math{border:1px solid var(--line);border-radius:10px;background:white}details.math summary{cursor:pointer;padding:10px 13px;font-weight:800;color:var(--accent)}.math-content{padding:0 16px 16px;line-height:1.6;overflow:auto;max-height:55vh}.math-content table{width:100%;border-collapse:collapse}.math-content th,.math-content td{padding:7px;border-bottom:1px solid var(--line);text-align:left}mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.dual{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.footer{padding:30px;text-align:center;color:var(--muted)}
+@media(max-width:980px){body{padding-left:0}.sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}body.mobile-sidebar-open .sidebar{transform:translateX(0)}.dual{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<button id="sidebarToggle" class="sidebar-toggle">☰ Índice</button>
+<aside class="sidebar">
+<h2>Índice</h2>
+<a href="gemelo_digital_3d_territorios_350m_jocotoco.html" target="_blank" style="background:#7c3aed;font-weight:800">🏔️ Gemelo Digital 3D · Territorios 350 m y Quebradas ↗</a>
+<a href="validador_audios_top2.html" target="_blank" style="background:#059669;font-weight:800">🎧 Validador Top-2 Audios por Punto ↗</a>
+<a href="mapa_presencia_2025_vs_2026.html" target="_blank" style="background:#2563eb;font-weight:800">🗺️ Mapa Presencia Validados 2025 vs 2026 ↗</a>
+<a href="#justificacion-umbrales" style="background:rgba(255,111,0,.28);font-weight:800">0. Justificación de umbrales (0.20 / 0.05)</a>
+<a href="#mapa-general">1. Evidencia y utilización</a>
+<a href="#eventos">2. Localización multicorona</a>
+<a href="#alcance">3. Alcance operacional</a>
+<a href="#video">4. Secuencia temporal</a>
+<a href="#territorios">5. Territorios candidatos</a>
+<a href="#horario">6. Dinámica diaria</a>
+<a href="#intervalos">7. Procesos del tiempo entre eventos</a>
+<a href="#vecinos">8. Auditoría de aristas inmediatas</a>
+<a href="#fuentes">9. Concurrencia y fuentes</a>
+<a href="#protocolos">10. Optimización del protocolo</a>
+<a href="#comparacion-2025-2026">11. Mapa comparativo 2025 vs. 2026</a>
+<a href="#estadistica-2025-2026">12. Estadística 2025 vs. 2026</a>
+</aside>
+<header class="hero">
+  <div>V13 · Grallaria ridgelyi</div>
+  <h1>De detecciones locales a utilización y territorios acústicos</h1>
+  <div class="author">Autor: Christian Palma</div>
+  <p>
+    Eventos iniciados por anclas recalibradas ≥0.20 (100% pureza diurna) y apoyados por scores ≥0.05 (eliminando el 91.1% de falsos apoyos por ruido de fondo que ocurrían en 0.01).
+    La V13 compara una corona con multicorona continua: ninguna rama puede
+    saltar un sensor intermedio sin detección. Supervivencia, hazard y
+    codetección cuantifican el alcance operacional bajo cada tolerancia temporal.
+  </p>
+  <div class="kpis">
+    <div class="kpi"><strong>294</strong>eventos anclados</div>
+    <div class="kpi"><strong>8</strong>eventos multi-sensor continuos</div>
+    <div class="kpi"><strong>3</strong>territorios persistentes candidatos</div>
+    <div class="kpi"><strong>4</strong>cota inferior de fuentes</div>
+  </div>
+</header>
+<main>
+
+<section id="justificacion-umbrales">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>0. Justificación científica del reajuste de umbrales: Apoyo τ_L (0.01 → 0.05) y Ancla τ_A (0.17 → 0.20)</h2>
+      <p>¿Por qué fue necesario elevar el umbral de apoyo de 0.01 a 0.05 y el de ancla de 0.17 a 0.20 al escalar el Clasificador Jocotoco V3 a los 132 puntos nuevos (63.46 km²)?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/00_justificacion_umbrales_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading">
+      <strong>Justificación técnica:</strong> En el Clasificador V3 (salida SoftMax de 12 especies), <code>τ_L = 0.01</code> es superado por el <strong>21.14% de todas las ventanas de la campaña (7.59 millones)</strong>, generando un <strong>91.1% de apoyos falsos por azar</strong> y cadenas multicorona ficticias de hasta <strong>14.5 km</strong>. Al elevar el apoyo a <strong><code>τ_L = 0.05</code></strong> y el ancla a <strong><code>τ_A = 0.20</code></strong>, el ruido cae de 21.14% a <strong>1.06%</strong>, la relación señal/ruido sube a <strong>7.12x</strong>, el alcance máximo co-detectado queda en <strong>337.5 m</strong> (físicamente realista) y el <strong>100% de las anclas son estrictamente diurnas (06:00–18:59)</strong>.
+    </div>
+  </div>
+</section>
+<div class="math-wrap">
+<details class="math">
+<summary>Ver demostración matemática de la recalibración de umbrales (prueba nula de permutación temporal, FDR, SNR y pureza diurna)</summary>
+<div class="math-content">
+<h3>0. Demostración matemática de la recalibración de umbrales (τ_L: 0.01 → 0.05 y τ_A: 0.17 → 0.20)</h3>
+<p><strong>1. Saturación del piso de fondo en <code>τ_L = 0.01</code>:</strong> El modelo <em>Clasificador Jocotoco V3</em> emite un vector de probabilidad en el símplex de 12 clases \(\sum_{c=1}^{12} p_c(w) = 1\). Sobre las \(N_{\text{tot}} = 35{,}911{,}170\) ventanas de 5 s evaluadas en los 123 puntos con grabación, la probabilidad empírica de cola en \(\tau_L = 0.01\) es \(\hat{P}(S \ge 0.01) = 7{,}592{,}614 / 35{,}911{,}170 = 0.2114\) (21.14% de toda la campaña), mientras que en \(\tau_L = 0.05\) cae a \(\hat{P}(S \ge 0.05) = 379{,}787 / 35{,}911{,}170 = 0.0106\) (1.06%).</p>
+<p><strong>2. Modelo nulo de permutación temporal y Tasa de Falsos Apoyos (FDR):</strong> Para cada evento ancla en el instante \(t_k\), sea \(p_{\text{real}}(\tau_L)\) la proporción de eventos con al menos un vecino de Delaunay positivo en \([t_k - 5\text{ s}, t_k + 5\text{ s}]\), y sea \(p_{\text{nulo}}(\tau_L)\) la proporción obtenida al evaluar la misma ventana en tiempos desplazados \(t_k + \Delta\) con \(\Delta \in \{\pm 15, \pm 30, \pm 60\text{ min}\}\) (donde es físicamente imposible que provenga de la misma vocalización). El estimador de la fracción de descubrimientos falsos entre los apoyos es \(\widehat{\text{FDR}}(\tau_L) = \hat{p}_{\text{nulo}}(\tau_L) / \hat{p}_{\text{real}}(\tau_L)\) y la relación señal/ruido es \(\widehat{\text{SNR}}(\tau_L) = \hat{p}_{\text{real}}(\tau_L) / \hat{p}_{\text{nulo}}(\tau_L)\):</p>
+<ul>
+  <li>En <strong>\(\tau_L = 0.01\)</strong>: \(\hat{p}_{\text{real}} = 48.90\%\) vs. \(\hat{p}_{\text{nulo}} = 44.53\%\) \(\implies \widehat{\text{FDR}}(0.01) = \mathbf{91.1\%}\) de falsos apoyos (\(\widehat{\text{SNR}} = 1.10\times\)), encadenando aristas de hasta \(5{,}125.8\text{ m}\) y rutas de \(14{,}493.8\text{ m}\).</li>
+  <li>En <strong>\(\tau_L = 0.05\)</strong>: \(\hat{p}_{\text{real}} = 3.75\%\) vs. \(\hat{p}_{\text{nulo}} = 0.66\%\) (y en la banda acústica de 200–350 m, \(\widehat{\text{SNR}}_{200-350\text{m}}(0.05) = \mathbf{7.12\times}\)), acotando el 100% de las co-detecciones a distancias \(d \le 337.5\text{ m}\).</li>
+</ul>
+<p><strong>3. Especificidad diurna del umbral de ancla \(\tau_A = 0.20\):</strong> En \(\tau_A = 0.17\) persisten 6 ventanas fuera del horario diurno (05:02–05:42 y 19:02, con scores \(0.1700–0.1878\)), en 5 de las cuales la clase dominante del clasificador es el búho nocturno <em>Megascopus petersoni</em> (\(p_{\text{búho}} \in [0.200, 0.260] &gt; p_{\text{jocotoco}}\)). Con \(\tau_A = 0.20\), la pureza diurna alcanza exactamente \(S_{\text{diurna}}(0.20) = 1{,}134 / 1{,}134 = \mathbf{100.00\%}\).</p>
+</div>
+</details>
+</div>
+
+
+<section id="mapa-general">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>1. Evidencia, esfuerzo y utilización acústica</h2>
+      <p>¿Dónde existió esfuerzo, dónde aparecieron anclas y qué espacio fue utilizado acústicamente?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="mapas/mapa_general_embebido_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> 294 eventos anclados; 286 solitarios y 8 multi-sensor continuos. Utilización conservadora 50 %: 0.5981 km²; 95 %: 2.1187 km².</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática del esfuerzo, anclas y diseño de red</summary>
+<div class="math-content"><h2>Esfuerzo observado y no-detección</h2>
+<h3>Pregunta científica</h3>
+<p>¿En qué sensores y momentos existió grabación verificable, de modo que una ausencia de detección pueda interpretarse como una no-detección observada y no como falta de esfuerzo?</p>
+<h3>Datos y unidad de análisis</h3>
+<p>La unidad mínima es el intervalo de un archivo de audio en un punto. Para el sensor \(j\), el archivo \(m\) cubre</p>
+<p>\[
+G_{jm}=[g^{\mathrm{ini}}_{jm},g^{\mathrm{fin}}_{jm}).
+\]</p>
+<p>El indicador de actividad es</p>
+<p>\[
+A_j(t)=\mathbf 1\!\left[t\in\bigcup_m G_{jm}\right].
+\]</p>
+<h3>Símbolos</h3>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Significado</th>
+<th>Unidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(j\)</td>
+<td>sensor o punto de monitoreo</td>
+<td>índice</td>
+</tr>
+<tr>
+<td>\(m\)</td>
+<td>archivo de audio</td>
+<td>índice</td>
+</tr>
+<tr>
+<td>\(t\)</td>
+<td>instante evaluado</td>
+<td>fecha-hora</td>
+</tr>
+<tr>
+<td>\(G_{jm}\)</td>
+<td>intervalo cubierto por el archivo \(m\)</td>
+<td>segundos</td>
+</tr>
+<tr>
+<td>\(A_j(t)\)</td>
+<td>actividad verificada del sensor</td>
+<td>0/1</td>
+</tr>
+</tbody>
+</table>
+<h3>Ejemplo</h3>
+<p>Si P01220 tiene un archivo desde 06:00:00 hasta 06:59:59, entonces</p>
+<p>\[
+A_{\mathrm{P01220}}(06{:}35{:}00)=1.
+\]</p>
+<p>Si P01221 no posee un archivo que cubra ese instante, \(A_{\mathrm{P01221}}(06{:}35{:}00)=0\). Su ausencia no se usa como evidencia negativa.</p>
+<h3>Interpretación</h3>
+<p>Un sensor sin detección solo restringe la zona probable cuando estuvo activo. Los sensores inactivos se ignoran: no apoyan ni penalizan el evento.</p>
+<h3>Supuestos y fallos</h3>
+<ul>
+<li>La hora declarada en <code>Informacion Grabaciones.csv</code> representa correctamente el inicio del archivo.</li>
+<li>La duración configurada del archivo debe cubrir todos los <code>start_time</code> observados.</li>
+<li>Relojes desfasados pueden producir falsas no-detecciones; por eso la simultaneidad se estudia bajo varias tolerancias.</li>
+</ul></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver reglas completas de anclas y apoyos</summary>
+<div class="math-content"><h2>Anclas y apoyos</h2>
+<h3>Pregunta científica</h3>
+<p>¿Cómo se evita que millones de scores bajos generen falsos eventos, sin perder señales débiles que aparecen simultáneamente junto a una detección robusta?</p>
+<h3>Definición</h3>
+<p>Cada observación consolidada de un sensor es</p>
+<p>\[
+D_{j,r}=(I_{j,r},q_{j,r},\mathbf s_j),
+\]</p>
+<p>donde \(I_{j,r}\) es su intervalo, \(q_{j,r}\) la confianza y \(\mathbf s_j\) la posición del sensor.</p>
+<p>Una observación puede iniciar un evento cuando</p>
+<p>\[
+q_{j,r}\ge \tau_A=0.17.
+\]</p>
+<p>Cualquier observación puede apoyar un evento cuando</p>
+<p>\[
+q_{j,r}\ge \tau_L=0.01.
+\]</p>
+<p>No existe una prohibición especial para valores mayores de 0.17: otra detección fuerte también puede ser apoyo si está en un sensor vecino inmediato y cumple la compatibilidad temporal.</p>
+<h3>Regla lógica</h3>
+<p>\[
+\text{evento nuevo}\Rightarrow q\ge0.17,
+\]</p>
+<p>pero</p>
+<p>\[
+\text{miembro de un evento}\Rightarrow q\ge0.01.
+\]</p>
+<h3>Ejemplo</h3>
+<ul>
+<li>P1: \(q=0.31\). Puede iniciar el evento.</li>
+<li>P2, vecino inmediato: \(q=0.012\). Puede apoyar el evento si es simultáneo.</li>
+<li>P3, vecino inmediato: \(q=0.24\). También puede apoyar el mismo evento.</li>
+<li>P4, no vecino inmediato: \(q=0.40\). No se fusiona con P1 por esta regla; se conserva como otro evento potencialmente concurrente.</li>
+</ul>
+<h3>Interpretación</h3>
+<p>El umbral 0.17 controla el nacimiento de eventos. El mínimo 0.01 controla qué información débil puede incorporarse localmente. La confianza no se interpreta como distancia ni como probabilidad calibrada de presencia.</p>
+<h3>Sensibilidad</h3>
+<p>El dashboard informa cuántos eventos y apoyos aparecen para tolerancias temporales de 1, 5, 10, 15, 30, 45 y 60 s. Los escenarios amplios representan coactividad y no necesariamente el mismo canto.</p></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver definición completa de vecindad inmediata</summary>
+<div class="math-content"><h2>Red Voronoi–Delaunay y definición de coronas</h2>
+<h3>Pregunta científica</h3>
+<p>¿Qué sensores pueden informar sobre el mismo evento sin imponer un radio arbitrario y sin incorporar estaciones exteriores mediante saltos?</p>
+<h3>Grafo de la red</h3>
+<p>Cada punto de monitoreo es un nodo de un grafo \(G=(V,E)\). Dos puntos \(i\) y \(j\) comparten una arista cuando son vecinos de primer orden en la triangulación de Delaunay, equivalente a que sus celdas de Voronoi compartan un borde:</p>
+<p>\[
+(i,j)\in E_D.
+\]</p>
+<p>La distancia de grafo desde el ancla \(a\) define las coronas:</p>
+<p>\[
+C_r(a)=\{j\in V:\operatorname{dist}_G(a,j)=r\}.
+\]</p>
+<ul>
+<li>\(C_0(a)=\{a\}\): ancla.</li>
+<li>\(C_1(a)\): vecinos inmediatos.</li>
+<li>\(C_2(a)\): vecinos alcanzables en dos aristas, excluyendo coronas anteriores.</li>
+<li>\(C_3(a)\): tres aristas, y así sucesivamente.</li>
+</ul>
+<h3>Dos modos evaluados</h3>
+<p><strong>Una corona</strong> usa solamente</p>
+<p>\[
+L_1(a)=C_0(a)\cup C_1(a).
+\]</p>
+<p><strong>Multicorona continua</strong> puede avanzar hasta una corona máxima configurada, pero solo mediante ramas positivas contiguas. La pertenencia a \(C_r\) no basta por sí sola.</p>
+<h3>Ejemplo geométrico</h3>
+<p>En la cadena P1—P2—P3—P4, con P1 como ancla:</p>
+<table>
+<thead>
+<tr>
+<th>Punto</th>
+<th style="text-align: right;">Corona</th>
+<th>Relación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td style="text-align: right;">0</td>
+<td>ancla</td>
+</tr>
+<tr>
+<td>P2</td>
+<td style="text-align: right;">1</td>
+<td>vecino inmediato de P1</td>
+</tr>
+<tr>
+<td>P3</td>
+<td style="text-align: right;">2</td>
+<td>vecino de P2, no de P1</td>
+</tr>
+<tr>
+<td>P4</td>
+<td style="text-align: right;">3</td>
+<td>vecino de P3</td>
+</tr>
+</tbody>
+</table>
+<p>El modo de una corona solo evalúa P2. El modo multicorona puede evaluar P3 únicamente si P2 fue aceptado como apoyo positivo; P4 requiere además que P3 haya sido aceptado.</p>
+<h3>Interpretación y limitación</h3>
+<p>La corona es topológica, no una banda de metros. Dos aristas de la misma corona pueden tener longitudes diferentes. Por eso la V13 guarda simultáneamente:</p>
+<ul>
+<li>número de corona;</li>
+<li>distancia directa ancla–sensor;</li>
+<li>distancia acumulada a lo largo de la rama.</li>
+</ul>
+<p>La corona controla continuidad; los análisis de alcance usan metros reales.</p></div>
+</details>
+</div>
+
+<section id="eventos">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>2. Localización probabilística de cada evento</h2>
+      <p>¿Cómo cambia la región 50/95 % al pasar de una corona a una multicorona continua sin saltos?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="mapas/explorador_eventos_multicorona_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> el selector compara la primera corona con la multicorona continua. Un primer fallo detiene solamente su rama; ningún punto exterior entra saltando un vacío.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de simultaneidad</summary>
+<div class="math-content"><h2>Compatibilidad temporal seleccionable</h2>
+<h3>Pregunta científica</h3>
+<p>¿Cuándo dos detecciones pueden tratarse como evidencia del mismo evento bajo una ventana de codetección elegida por el usuario?</p>
+<h3>Distancia entre intervalos</h3>
+<p>Para detecciones \(D_i\) y \(D_j\), con intervalos \(I_i=[a_i,b_i]\) e \(I_j=[a_j,b_j]\), la separación simétrica es</p>
+<p>\[
+\delta(D_i,D_j)=\max(0,a_i-b_j,a_j-b_i).
+\]</p>
+<p>Si se solapan, \(\delta=0\).</p>
+<h3>Tolerancia por pareja</h3>
+<p>\[
+T_{ij}(W)=W+\varepsilon_{\rm reloj}+\frac{d(i,j)}{c},
+\]</p>
+<p>donde:</p>
+<ul>
+<li>\(W\in\{1,5,10,15,30,45,60\}\) s es la ventana seleccionable;</li>
+<li>\(\varepsilon_{\rm reloj}\) cubre incertidumbre de sincronización;</li>
+<li>\(d(i,j)/c\) es la diferencia máxima aproximada por propagación a velocidad \(c\approx343\,\mathrm{m/s}\).</li>
+</ul>
+<h3>Condiciones multicorona</h3>
+<p>Cada apoyo exterior debe ser compatible directamente con el ancla:</p>
+<p>\[
+\delta(D_a,D_j)\le T_{aj}(W),
+\]</p>
+<p>y con el padre aceptado de su rama:</p>
+<p>\[
+\delta(D_{p(j)},D_j)\le T_{p(j)j}(W).
+\]</p>
+<p>Esto evita un efecto dominó donde cada pareja consecutiva coincide, pero el último sensor ya no es compatible con el evento original.</p>
+<h3>Sensibilidad</h3>
+<p>El dashboard sincroniza las mismas siete tolerancias en:</p>
+<ul>
+<li>explorador de alcance;</li>
+<li>video temporal;</li>
+<li>tablas de sensibilidad;</li>
+<li>una corona frente a multicorona.</li>
+</ul>
+<p>La ventana de 5 s sigue siendo el escenario principal. Las ventanas mayores se interpretan como coactividad creciente y tienen mayor riesgo de fusionar vocalizaciones diferentes.</p></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver regla completa de multicorona continua</summary>
+<div class="math-content"><h2>Multicorona continua sin saltos</h2>
+<h3>Pregunta científica</h3>
+<p>¿Cómo incorporar sensores exteriores sin permitir que una detección de tercera corona se una al evento cuando falta evidencia en la segunda?</p>
+<h3>Estados de una rama</h3>
+<p>Para el evento \(e\), una rama es una secuencia de nodos contiguos</p>
+<p>\[
+a=s_0\sim s_1\sim\cdots\sim s_r,
+\]</p>
+<p>donde \(s_k\in C_k(a)\). Cada sensor activo recibe uno de cuatro estados:</p>
+<ol>
+<li><code>positive</code>: detección aceptada y usada.</li>
+<li><code>first_failure</code>: primer sensor activo sin detección; detiene la rama.</li>
+<li><code>excluded_positive_after_gap</code>: detección exterior observada después de un vacío; no entra al evento.</li>
+<li><code>excluded_after_gap</code>: sensor posterior a un vacío sin detección; solo se conserva para auditoría.</li>
+</ol>
+<h3>Regla recursiva</h3>
+<p>Sea \(A_r\) el conjunto de apoyos positivos aceptados en la corona \(r\). Entonces</p>
+<p>\[
+A_0=\{a\},
+\]</p>
+<p>\[
+A_r=\left\{j\in C_r(a):
+Y_{ej}=1,\;
+\exists i\in A_{r-1}\text{ con }(i,j)\in E_D,\;
+\delta(D_a,D_j)\le T_{aj}
+\right\}.
+\]</p>
+<p>La V13 también exige compatibilidad con el padre aceptado para evitar una rama temporalmente incoherente:</p>
+<p>\[
+\delta(D_i,D_j)\le T_{ij}.
+\]</p>
+<h3>Prohibición explícita de salto</h3>
+<p>Si \(A_{r-1}=\varnothing\) en una rama, ningún punto exterior de esa rama puede entrar:</p>
+<p>\[
+A_{r-1}=\varnothing\quad\Longrightarrow\quad A_r=A_{r+1}=\cdots=\varnothing.
+\]</p>
+<p>Una detección exterior excluida no se elimina del catálogo general: puede iniciar su propio evento cuando \(q\ge0.17\).</p>
+<h3>Ejemplo numérico</h3>
+<p>Suponga:</p>
+<table>
+<thead>
+<tr>
+<th>Punto</th>
+<th style="text-align: right;">Corona</th>
+<th style="text-align: right;">Detectado</th>
+<th style="text-align: right;">Distancia de ruta</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">sí, \(q=0.31\)</td>
+<td style="text-align: right;">0 m</td>
+<td>ancla</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">sí, \(q=0.08\)</td>
+<td style="text-align: right;">48 m</td>
+<td>apoyo aceptado</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">no</td>
+<td style="text-align: right;">103 m</td>
+<td>primer fallo</td>
+</tr>
+<tr>
+<td>D</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">sí, \(q=0.22\)</td>
+<td style="text-align: right;">162 m</td>
+<td>excluido después del vacío</td>
+</tr>
+</tbody>
+</table>
+<p>D no deforma la superficie de A. Si \(q_D\ge0.17\), D permanece disponible como otra ancla potencial.</p>
+<h3>Ramas independientes</h3>
+<p>Un fallo detiene solo su rama. Si desde B salen dos ramas, B—C y B—E, un fallo en C no impide que E continúe cuando E es positivo y compatible.</p>
+<h3>Visual correspondiente</h3>
+<p>En el mapa:</p>
+<ul>
+<li>ancla: naranja;</li>
+<li>apoyos continuos: amarillo;</li>
+<li>ramas válidas: línea amarilla sólida con menor grosor en coronas exteriores;</li>
+<li>primer fallo: gris con línea discontinua;</li>
+<li>puntos después del vacío: símbolo tenue y capa apagable;</li>
+<li>etiqueta <code>C0</code>, <code>C1</code>, <code>C2</code>, etc.</li>
+</ul></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de la superficie espacial</summary>
+<div class="math-content"><h2>Superficie probabilística del evento: una corona y multicorona</h2>
+<h3>Pregunta científica</h3>
+<p>¿Cómo se transforma el patrón de sensores positivos y primeros fallos en una región continua 50/95 % de posible origen?</p>
+<h3>Superficie base de una corona</h3>
+<p>La superficie inicial \(\pi_e^{C1}(s)\) se construye dentro del dominio local del ancla mediante interpolación espacial de evidencia nodal. El peso positivo relativo es</p>
+<p>\[
+z_{ej}^{C1}=\frac{q_{ej}}{q_e^{\max}}.
+\]</p>
+<p>Un vecino activo sin detección aporta valor cero. Un sensor inactivo se omite.</p>
+<h3>Actualización multicorona</h3>
+<p>Para un apoyo continuo exterior, la V13 incorpora la supervivencia espacial estimada excluyendo el día del propio evento:</p>
+<p>\[
+z_{ej}^{MC}=\frac{q_{ej}}{q_e^{\max}}
+\max\left\{\widehat S_{-d(e)}(\ell_{ej}),w_{\min}\right\},
+\]</p>
+<p>donde:</p>
+<ul>
+<li>\(\ell_{ej}\) es la distancia acumulada de la rama;</li>
+<li>\(\widehat S_{-d(e)}\) es Kaplan–Meier ajustada sin usar el día de \(e\);</li>
+<li>\(w_{\min}=0.15\) evita borrar una detección exterior realmente observada solo porque sea rara.</li>
+</ul>
+<p>El primer fallo recibe</p>
+<p>\[
+z_{ej}^{MC}=0.
+\]</p>
+<p>Los puntos posteriores a un vacío no se usan:</p>
+<p>\[
+\text{excluded after gap}\quad\Longrightarrow\quad j\notin\Omega_e^{MC}.
+\]</p>
+<h3>Normalización</h3>
+<p>La evidencia interpolada \(S_e(s)\) se transforma en densidad espacial relativa:</p>
+<p>\[
+\pi_e(s)=\frac{\max\{S_e(s),0\}}
+{\int_{\Omega_e}\max\{S_e(u),0\}\,du}.
+\]</p>
+<p>Las regiones de mayor densidad contienen masa acumulada de 50 % y 95 %.</p>
+<h3>Comparación gráfica</h3>
+<p>El explorador ofrece:</p>
+<ul>
+<li>una corona;</li>
+<li>multicorona continua;</li>
+<li>comparación lado a lado.</li>
+</ul>
+<p>La tabla de auditoría calcula cambio de área, desplazamiento del centro, corona máxima y distancia máxima continua. Una región más amplia no es automáticamente peor: puede representar honestamente contradicción o incertidumbre adicional.</p>
+<h3>Ejemplo</h3>
+<p>Si la superficie C1 tiene área 95 % de 1.80 ha y la multicorona 1.25 ha:</p>
+<p>\[
+\Delta A_{95}=\frac{1.25-1.80}{1.80}=-0.306,
+\]</p>
+<p>la multicorona redujo el área 30.6 %. Esto solo se considera mejora si las detecciones exteriores y primeros fallos están correctamente asociados y los sensores estuvieron activos.</p>
+<h3>Alcance interpretativo</h3>
+<p>La confianza del clasificador se usa como soporte relativo, no como presión sonora. Sin TDOA, amplitudes calibradas ni posición conocida del emisor, \(\pi_e\) es una superficie de soporte espacial relativo, no una triangulación exacta.</p></div>
+</details>
+</div>
+
+<section id="alcance">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>3. Alcance operacional de codetección continua</h2>
+      <p>¿Hasta qué distancia sobrevive una rama continua, cómo cambia el riesgo de primer fallo y cómo varían codetección y confianza?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/04_alcance_operacional_multicorona_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> d50=396.0 m; d10=1496.3 m. Las distancias representan continuidad operacional entre sensores, no distancia física exacta entre el ave y la grabadora.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de supervivencia espacial</summary>
+<div class="math-content"><h2>Supervivencia espacial de ramas continuas</h2>
+<h3>Pregunta científica</h3>
+<p>¿Hasta qué distancia suele mantenerse una cadena contigua de codetección antes del primer sensor activo sin detección?</p>
+<h3>Unidad de análisis</h3>
+<p>La unidad es una rama evento–red. Para cada rama \(b\) del evento \(e\):</p>
+<p>\[
+T_{eb}=\text{distancia acumulada hasta su terminación}.
+\]</p>
+<p>El indicador es</p>
+<p>\[
+\Delta_{eb}=\begin{cases}
+1,&\text{la rama termina en primer fallo},\\
+0,&\text{termina positiva en el borde o fin de red}.
+\end{cases}
+\]</p>
+<p>Cuando \(\Delta=0\), la observación es censurada a la derecha: sabemos que la continuidad llegó al menos hasta \(T\), pero no dónde habría fallado después.</p>
+<h3>Kaplan–Meier</h3>
+<p>En cada distancia de fallo \(d_k\), con \(n_k\) ramas en riesgo y \(f_k\) fallos:</p>
+<p>\[
+\widehat S(d)=\prod_{d_k\le d}\left(1-\frac{f_k}{n_k}\right).
+\]</p>
+<p>\(\widehat S(d)\) es la probabilidad estimada de que una rama conserve continuidad más allá de \(d\).</p>
+<p>La incertidumbre utiliza Greenwood:</p>
+<p>\[
+\widehat{\operatorname{Var}}\{\log[-\log \widehat S(d)]\}
+=\frac{1}{[\log \widehat S(d)]^2}
+\sum_{d_k\le d}\frac{f_k}{n_k(n_k-f_k)}.
+\]</p>
+<h3>d50 y d10</h3>
+<p>\[
+d_{50}=\inf\{d:\widehat S(d)\le0.50\},
+\qquad
+d_{10}=\inf\{d:\widehat S(d)\le0.10\}.
+\]</p>
+<p>Interpretación: en \(d_{50}\), la mitad de las ramas comparables conserva continuidad; en \(d_{10}\), solo 10 %.</p>
+<h3>Ejemplo numérico</h3>
+<p>Suponga diez ramas al inicio. A 50 m fallan dos:</p>
+<p>\[
+\widehat S(50)=1\left(1-\frac{2}{10}\right)=0.80.
+\]</p>
+<p>A 100 m quedan ocho en riesgo y fallan tres:</p>
+<p>\[
+\widehat S(100)=0.80\left(1-\frac{3}{8}\right)=0.50.
+\]</p>
+<p>Entonces \(d_{50}=100\) m.</p>
+<h3>Bootstrap bloqueado por día</h3>
+<p>Los eventos del mismo día comparten ambiente y esfuerzo. La V13 remuestrea días completos, recalcula Kaplan–Meier y obtiene intervalos para \(d_{50}\) y \(d_{10}\). No se remuestrean ramas como si fueran independientes.</p>
+<h3>Qué significa y qué no</h3>
+<p>Es <strong>alcance operacional de codetección continua</strong>. Incluye propagación, geometría, sensibilidad del sensor, ambiente, clasificador, umbral y tolerancia. No es una distancia universal del canto ni distancia exacta ave–sensor.</p></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa del hazard espacial</summary>
+<div class="math-content"><h2>Hazard espacial: riesgo del primer fallo</h2>
+<h3>Pregunta científica</h3>
+<p>Dado que una rama llegó detectable hasta cierta distancia, ¿qué riesgo tiene de perder continuidad en el siguiente tramo?</p>
+<h3>Definición</h3>
+<p>En una banda \((d,d+\Delta d]\):</p>
+<p>\[
+h(d)=P\{d<T\le d+\Delta d,\,\Delta=1\mid T>d\}.
+\]</p>
+<p>La estimación empírica es</p>
+<p>\[
+\widehat h_k=\frac{f_k}{n_k},
+\]</p>
+<p>donde \(f_k\) es el número de primeros fallos dentro de la banda y \(n_k\) las ramas todavía en riesgo al comenzar la banda.</p>
+<h3>Diferencia con el fallo acumulado</h3>
+<ul>
+<li>\(1-S(d)\): probabilidad acumulada de haber fallado antes de \(d\).</li>
+<li>\(h(d)\): riesgo local de fallar ahora, condicionado a haber llegado.</li>
+</ul>
+<p>No son la misma cantidad.</p>
+<h3>Ejemplo</h3>
+<p>Si 40 ramas llegan a 100 m y 12 fallan entre 100 y 125 m:</p>
+<p>\[
+\widehat h=\frac{12}{40}=0.30.
+\]</p>
+<p>Eso no significa que 30 % de todas las ramas originales fallaron allí; significa 30 % de las que sobrevivían al inicio de esa banda.</p>
+<h3>Modelos censurados</h3>
+<p>La V13 compara Weibull, lognormal y log-logístico mediante la verosimilitud</p>
+<p>\[
+L(\theta)=\prod_i f(T_i\mid\theta)^{\Delta_i}
+S(T_i\mid\theta)^{1-\Delta_i}.
+\]</p>
+<p>Para Weibull:</p>
+<p>\[
+S(d)=\exp\left[-\left(\frac d\lambda\right)^k\right].
+\]</p>
+<ul>
+<li>\(k=1\): hazard constante por metro.</li>
+<li>\(k>1\): riesgo creciente con la distancia.</li>
+<li>\(k<1\): gran pérdida inicial y supervivencia posterior de ramas especialmente fuertes.</li>
+</ul>
+<p>AICc, BIC y pesos de Akaike muestran cuánto depende el resultado de la familia paramétrica.</p></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver modelo de codetección por distancia</summary>
+<div class="math-content"><h2>Probabilidad de codetección según separación entre grabadoras</h2>
+<h3>Pregunta científica</h3>
+<p>Dado que el ancla registró el evento y otro sensor estaba activo dentro de una rama elegible, ¿cómo cambia la probabilidad de que ese sensor también registre al aumentar su separación del ancla?</p>
+<h3>Oportunidades y resultados</h3>
+<p>\[
+Y_{ej}=\begin{cases}
+1,&\text{sensor }j\text{ detectó},\\
+0,&\text{sensor }j\text{ estaba activo y fue primer fallo}.
+\end{cases}
+\]</p>
+<p>La distancia usada es \(h_{aj}=\|x_a-x_j\|\), mientras que supervivencia usa distancia acumulada de la rama. Ambas se reportan por separado.</p>
+<h3>Curva empírica</h3>
+<p>En una banda de distancia con \(y_k\) codetecciones entre \(n_k\) oportunidades:</p>
+<p>\[
+\widehat c_k=\frac{y_k}{n_k}.
+\]</p>
+<p>Los intervalos usan una distribución beta de Jeffreys:</p>
+<p>\[
+c_k\mid y_k,n_k\sim
+\operatorname{Beta}\left(y_k+\tfrac12,n_k-y_k+\tfrac12\right).
+\]</p>
+<h3>Modelo monotónico</h3>
+<p>\[
+Y_{ej}\sim\operatorname{Bernoulli}(c_{ej}),
+\]</p>
+<p>\[
+\operatorname{logit}(c_{ej})=\beta_0-\gamma\frac{h_{aj}}{100},
+\qquad \gamma>0.
+\]</p>
+<p>La restricción \(\gamma>0\) obliga a que la codetección no aumente sistemáticamente con la distancia.</p>
+<h3>h50 y h10</h3>
+<p>Para una probabilidad objetivo \(p\):</p>
+<p>\[
+h_p=100\frac{\beta_0-\operatorname{logit}(p)}{\gamma}.
+\]</p>
+<p>Se reportan \(h_{50}\) y \(h_{10}\) solo si quedan dentro de un rango interpretable y la respuesta contiene éxitos y fracasos suficientes.</p>
+<h3>Ejemplo</h3>
+<p>Si \(\beta_0=2.0\) y \(\gamma=1.5\):</p>
+<p>\[
+h_{50}=100\frac{2.0-0}{1.5}=133.3\,\mathrm m.
+\]</p>
+<h3>Precaución</h3>
+<p>Una separación de 180 m entre grabadoras no implica que el ave estuviera a 180 m de alguna de ellas. La fuente puede estar entre ambas o fuera del segmento. Esta curva es operacional entre sensores.</p></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver análisis de confianza y distancia</summary>
+<div class="math-content"><h2>Confianza del clasificador y separación respecto del ancla</h2>
+<h3>Pregunta científica</h3>
+<p>Entre las detecciones que sí superaron el umbral, ¿la confianza del clasificador cambia conforme aumenta la separación respecto del sensor ancla?</p>
+<h3>Modelo en dos partes</h3>
+<p>La primera parte ya está en codetección:</p>
+<p>\[
+P(Y_{ej}=1\mid h_{aj}).
+\]</p>
+<p>La segunda analiza la confianza condicionada a detectar:</p>
+<p>\[
+q_{ej}\mid Y_{ej}=1.
+\]</p>
+<p>Esto evita confundir la caída de detectabilidad con el comportamiento de los scores supervivientes.</p>
+<h3>Confianza absoluta</h3>
+<p>Como \(0<q<1\), se transforma:</p>
+<p>\[
+\operatorname{logit}(q)=\log\frac{q}{1-q}.
+\]</p>
+<p>El modelo descriptivo es</p>
+<p>\[
+\operatorname{logit}(q_{ej})
+=\gamma_0+\gamma_1\frac{h_{aj}}{100}+u_e+\varepsilon_{ej}.
+\]</p>
+<p>La incertidumbre es robusta y agrupada por evento, porque varias grabadoras comparten la misma vocalización.</p>
+<h3>Cambio relativo al ancla</h3>
+<p>\[
+\Delta_{ej}=
+\operatorname{logit}(q_{ej})-
+\operatorname{logit}(q_{ea}).
+\]</p>
+<ul>
+<li>\(\Delta=0\): confianza igual a la del ancla.</li>
+<li>\(\Delta<0\): menor confianza.</li>
+<li>\(\Delta>0\): mayor confianza.</li>
+</ul>
+<h3>Ejemplo</h3>
+<p>Si \(q_a=0.30\) y \(q_j=0.10\):</p>
+<p>\[
+\Delta=
+\log\frac{0.10}{0.90}-
+\log\frac{0.30}{0.70}
+\approx-1.35.
+\]</p>
+<h3>Interpretación crítica</h3>
+<p>El ancla es el sensor que inició el evento bajo la regla \(q\ge0.17\), no necesariamente el más cercano al ave. El score mide semejanza clasificatoria, no intensidad acústica. Una pendiente negativa puede ser compatible con degradación por distancia, pero también con ruido, orientación, relieve, diferencias entre sensores o sesgo de selección.</p>
+<p>Por eso el dashboard presenta simultáneamente:</p>
+<ul>
+<li>probabilidad de detectar, incluyendo ceros;</li>
+<li>confianza absoluta entre positivos;</li>
+<li>cambio relativo al ancla;</li>
+<li>Spearman y pendiente robusta por 100 m.</li>
+</ul></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver sensibilidad por tolerancia y modo espacial</summary>
+<div class="math-content"><h2>Sensibilidad conjunta: tolerancia temporal × extensión espacial</h2>
+<h3>Pregunta científica</h3>
+<p>¿Las conclusiones de alcance y localización son estables al cambiar la ventana temporal y al pasar de una corona a multicorona continua?</p>
+<h3>Matriz de escenarios</h3>
+<p>\[
+W\in\{1,5,10,15,30,45,60\}\,\mathrm s,
+\]</p>
+<p>\[
+M\in\{\text{una corona},\text{multicorona continua}\}.
+\]</p>
+<p>Para cada par \((W,M)\) se recalculan desde cero:</p>
+<ul>
+<li>eventos anclados;</li>
+<li>miembros y primeros fallos;</li>
+<li>superficies 50/95 %;</li>
+<li>ramas y censuras;</li>
+<li>\(d_{50}\), \(d_{10}\);</li>
+<li>curva de codetección;</li>
+<li>confianza–distancia.</li>
+</ul>
+<h3>Lectura esperada</h3>
+<p>Una ventana más amplia puede aumentar codetecciones aparentes. Si al aumentar \(W\):</p>
+<ul>
+<li>el alcance crece de manera abrupta;</li>
+<li>desaparece la caída de codetección;</li>
+<li>se incorporan muchas detecciones exteriores después de vacíos;</li>
+<li>las superficies se expanden sin apoyo geométrico coherente;</li>
+</ul>
+<p>entonces existe riesgo de fusionar vocalizaciones distintas.</p>
+<h3>Escenario principal</h3>
+<p>La V13 conserva \(W=5\) s y multicorona continua como escenario principal, pero no oculta los demás. El video, explorador de alcance y archivos CSV utilizan los mismos escenarios.</p>
+<h3>Criterio de confianza</h3>
+<p>No se elige el escenario porque produzca la región más pequeña o más territorios. Se busca estabilidad, coherencia temporal, continuidad sin saltos, suficiente número en riesgo y una relación distancia–codetección interpretable.</p></div>
+</details>
+</div>
+
+<section id="video">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>4. Secuencia temporal de eventos locales</h2>
+      <p>¿Cómo cambian las superficies y ramas al seleccionar tolerancia temporal y extensión de una corona o multicorona?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="mapas/mapa_temporal_multicorona_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> el mapa conserva la extensión total de la campaña; los controles permanecen debajo y cada combinación reconstruye eventos y ramas sin saltos espaciales.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver contrato matemático y visual del dashboard</summary>
+<div class="math-content"><h2>Contrato visual y arquitectura HTML modular</h2>
+<h3>Objetivo</h3>
+<p>Cada módulo debe caber en el alto visible y cada mapa debe poder abrirse de manera independiente sin perder sus rásteres.</p>
+<h3>Arquitectura</h3>
+<p>El dashboard principal no contiene todos los datos cartográficos. Organiza componentes mediante <code>iframe</code>:</p>
+<pre><code class="language-text">09_dashboard/
+├── index.html
+├── mapas/
+│   ├── mapa_general_embebido_v13.html
+│   ├── mapa_territorios_bayesianos_embebido_v13.html
+│   ├── explorador_eventos_embebido_v13.html
+│   ├── eventos_v13/
+│   │   ├── evento_0001.html
+│   │   └── ...
+│   ├── mapa_temporal_embebido_v13.html
+│   └── temporal_v13/
+│       ├── tolerancia_01s.html
+│       └── ...
+└── graficos/
+</code></pre>
+<h3>Rásteres embebidos por mapa</h3>
+<p>Cada HTML cartográfico convierte sus imágenes en URI de datos:</p>
+<pre><code class="language-text">data:image/png;base64,...
+</code></pre>
+<p>El ráster conserva la resolución completa de la grilla calculada. No se incrusta todo el proyecto en un único HTML: cada mapa contiene solamente los rásteres que necesita.</p>
+<h3>Ventajas</h3>
+<ul>
+<li>el mapa no depende de rutas relativas a PNG externos;</li>
+<li>puede moverse o publicarse sin romper la superficie;</li>
+<li>el dashboard sigue siendo modular;</li>
+<li>un evento individual carga un solo ráster de alta resolución;</li>
+<li>el mapa territorial carga únicamente los rásteres territoriales acumulados;</li>
+<li>los GeoTIFF, matrices y PNG científicos originales permanecen aparte.</li>
+</ul>
+<h3>Dimensiones</h3>
+<p>Para cada módulo:</p>
+<p>\[
+H_{\mathrm{visual}}
+=
+H_{\mathrm{viewport}}
+-H_{\mathrm{encabezado}}
+-H_{\mathrm{lectura}}
+-H_{\mathrm{márgenes}}.
+\]</p>
+<p>No se utilizan botones de pantalla completa ni alturas máximas fijas que reduzcan innecesariamente el mapa.</p>
+<h3>Simbología obligatoria</h3>
+<ul>
+<li>ancla robusta: naranja;</li>
+<li>apoyo \(\geq0.01\): amarillo;</li>
+<li>sensor activo sin detección: gris;</li>
+<li>región 50 %: línea sólida más intensa;</li>
+<li>región 95 %: línea exterior;</li>
+<li>cada territorio: un color distinto presente realmente en el mapa.</li>
+</ul>
+<h3>Controles cartográficos</h3>
+<p>Todos los mapas incluyen por defecto:</p>
+<ul>
+<li>Esri World Imagery;</li>
+<li>carreteras;</li>
+<li>división política y lugares;</li>
+<li>ríos e hidrografía;</li>
+<li>curvas de nivel.</li>
+</ul>
+<h3>Fallos posibles</h3>
+<ul>
+<li>archivos HTML muy grandes cuando una tolerancia contiene numerosos rásteres;</li>
+<li>límites de tamaño de GitHub o del navegador;</li>
+<li>consumo elevado de memoria si se abren muchos mapas simultáneamente;</li>
+<li>necesidad de servir el directorio mediante GitHub Pages o un servidor HTTP.</li>
+</ul>
+<h3>Controles sincronizados de la V13</h3>
+<p>El explorador de eventos compara una corona y multicorona a la tolerancia principal. El video y el módulo de alcance comparten las siete tolerancias y los dos modos espaciales. Cambiar un selector no altera el zoom del mapa ni oculta el escenario utilizado.</p>
+<p>Cada mapa individual es un HTML autocontenido respecto de sus rásteres: la imagen de alta resolución se guarda como <code>data:image/png;base64,...</code> dentro del HTML del mapa. El dashboard general permanece modular y carga cada mapa por <code>iframe</code>; no se convierte en un único archivo gigantesco.</p></div>
+</details>
+</div>
+
+<section id="territorios">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>5. Territorios acústicos candidatos</h2>
+      <p>¿Existen núcleos espacio-temporales persistentes y son estables bajo remuestreo de días y localizaciones?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="mapas/mapa_territorios_bayesianos_embebido_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> Múltiples territorios acústicos candidatos con actividad concurrente. La moda posterior fue 3 territorio(s) con probabilidad 100.0%; la estabilidad de consenso fue 0.990.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de utilización acústica</summary>
+<div class="math-content"><h2>Utilización acústica del espacio</h2>
+<h3>Pregunta científica</h3>
+<p>¿Qué sectores fueron utilizados acústicamente con mayor recurrencia durante la campaña?</p>
+<h3>Acumulación</h3>
+<p>Cada evento aporta su superficie \(\pi_e(x)\) con un peso de calidad \(Q_e\):</p>
+<p>\[
+U(x)=
+\frac{\sum_e Q_e\pi_e(x)}
+{\sum_e Q_e}.
+\]</p>
+<p>El peso \(Q_e\) combina:</p>
+<ul>
+<li>ajuste temporal al ancla;</li>
+<li>número de sensores positivos inmediatos;</li>
+<li>geometría;</li>
+<li>soporte de confianza relativo.</li>
+</ul>
+<h3>Resultado conservador</h3>
+<p>\[
+U_C(x)
+\]</p>
+<p>incluye únicamente eventos con al menos dos sensores positivos inmediatamente vecinos.</p>
+<h3>Resultado ampliado</h3>
+<p>\[
+U_A(x)
+\]</p>
+<p>incluye además eventos solitarios, con un peso reducido por su menor resolución.</p>
+<h3>Regiones acumuladas</h3>
+<p>Se calculan las regiones de masa 50 % y 95 % de \(U_C\) y \(U_A\), no mediante un umbral de intensidad fijo.</p>
+<h3>Bootstrap por día</h3>
+<p>Para evaluar estabilidad, se remuestrean días completos. Para cada réplica \(b\) se obtiene</p>
+<p>\[
+U^{(b)}(x)
+\]</p>
+<p>y las áreas \(A_{50}^{(b)}\) y \(A_{95}^{(b)}\). Los percentiles de estas áreas expresan sensibilidad al conjunto de días observados.</p>
+<h3>Interpretación</h3>
+<p>El resultado se denomina <strong>distribución de utilización acústica de la campaña</strong>. No se interpreta automáticamente como área de hogar de un individuo.</p></div>
+</details>
+</div>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de territorios candidatos</summary>
+<div class="math-content"><h2>Mezcla bayesiana espacio-temporal de territorios acústicos</h2>
+<h3>Pregunta científica</h3>
+<p>¿Cuántos territorios acústicos son necesarios para explicar conjuntamente la ubicación probabilística y la fecha de los eventos, y con qué incertidumbre se asigna cada evento a cada territorio?</p>
+<h3>Datos utilizados</h3>
+<p>Se usan los eventos acústicos consolidados del escenario temporal principal. Cada evento aporta:</p>
+<ul>
+<li>su superficie espacial normalizada \(\pi_e(x)\);</li>
+<li>su fecha \(t_e\), expresada en días desde el primer evento;</li>
+<li>su calidad espacial y temporal;</li>
+<li>el número de sensores inmediatos que lo respaldan.</li>
+</ul>
+<p>El análisis principal utiliza eventos multi-sensor continuos cuando existen suficientes. Los eventos solitarios entran únicamente en el escenario ampliado.</p>
+<h3>Unidad de análisis</h3>
+<p>La unidad es un <strong>evento acústico consolidado</strong>, no una detección individual ni una grabadora.</p>
+<h3>Notación</h3>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Significado</th>
+<th>Unidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(e\)</td>
+<td>índice del evento</td>
+<td>—</td>
+</tr>
+<tr>
+<td>\(x_e\)</td>
+<td>posición verdadera no observada del evento</td>
+<td>m UTM</td>
+</tr>
+<tr>
+<td>\(\pi_e(x)\)</td>
+<td>superficie espacial probable del evento</td>
+<td>masa relativa</td>
+</tr>
+<tr>
+<td>\(t_e\)</td>
+<td>día de campaña del evento</td>
+<td>días</td>
+</tr>
+<tr>
+<td>\(z_e\)</td>
+<td>territorio latente del evento</td>
+<td>categoría</td>
+</tr>
+<tr>
+<td>\(K_{\max}\)</td>
+<td>máximo de componentes permitido</td>
+<td>territorios</td>
+</tr>
+<tr>
+<td>\(K_{\mathrm{ef}}\)</td>
+<td>componentes con peso y tamaño suficientes</td>
+<td>territorios</td>
+</tr>
+<tr>
+<td>\(\omega_k\)</td>
+<td>peso del territorio \(k\)</td>
+<td>proporción</td>
+</tr>
+<tr>
+<td>\(\mu_k\)</td>
+<td>centro espacio-temporal del territorio \(k\)</td>
+<td>escala robusta</td>
+</tr>
+<tr>
+<td>\(\Sigma_k\)</td>
+<td>covarianza espacio-temporal del territorio \(k\)</td>
+<td>escala robusta²</td>
+</tr>
+<tr>
+<td>\(C_{ef}\)</td>
+<td>probabilidad de que dos eventos queden juntos</td>
+<td>0–1</td>
+</tr>
+</tbody>
+</table>
+<h3>Modelo principal</h3>
+<p>La V13 usa una mezcla gaussiana bayesiana sobredimensionada. Se permite un número máximo \(K_{\max}\), pero un prior de proceso de Dirichlet contrae hacia peso casi nulo los componentes que no reciben respaldo suficiente.</p>
+<p>\[
+\boldsymbol\omega \sim \operatorname{StickBreaking}(\alpha)
+\]</p>
+<p>\[
+z_e \mid \boldsymbol\omega
+\sim \operatorname{Categorical}(\boldsymbol\omega)
+\]</p>
+<p>\[
+\mathbf y_e \mid z_e=k
+\sim \mathcal N(\boldsymbol\mu_k,\boldsymbol\Sigma_k),
+\qquad
+\mathbf y_e=
+\begin{bmatrix}
+\tilde x_e\\
+\tilde y_e\\
+\tilde t_e
+\end{bmatrix}
+\]</p>
+<p>Las coordenadas y la fecha se centran y escalan mediante cuantiles robustos. La fecha entra realmente como tercera dimensión, pero no se suman metros y días sin transformación.</p>
+<h3>Incorporación de la incertidumbre espacial</h3>
+<p>En cada remuestreo se sortea una posición desde la superficie del evento:</p>
+<p>\[
+x_e^{(b)}\sim\pi_e(x)
+\]</p>
+<p>Así, una región amplia produce mayor variabilidad de asignación que una localización compacta. El modelo no reduce siempre la incertidumbre a un único centroide.</p>
+<h3>Selección del modelo</h3>
+<p>La selección no se hace moviendo controles hasta obtener una figura agradable. Se comparan configuraciones de:</p>
+<ul>
+<li>número máximo de componentes;</li>
+<li>intensidad del prior de concentración;</li>
+<li>precisión previa de los centros;</li>
+<li>estructura de covarianza;</li>
+<li>peso relativo de la dimensión temporal.</li>
+</ul>
+<p>La validación predictiva se bloquea por día. El modelo se ajusta con algunos días y se evalúa mediante log-verosimilitud predictiva en días no utilizados. Esto valida la densidad, no etiquetas inexistentes.</p>
+<h3>Distribución posterior del número de territorios</h3>
+<p>Para cada remuestreo se registra el número de componentes efectivos:</p>
+<p>\[
+K_{\mathrm{ef}}^{(b)}
+=
+\#\left\{
+k:
+\omega_k\geq\tau_\omega,
+\ n_k\geq n_{\min}
+\right\}
+\]</p>
+<p>La estimación principal es la distribución empírica posterior:</p>
+<p>\[
+\widehat P(K=k\mid\text{datos})
+=
+\frac{1}{B}
+\sum_{b=1}^{B}
+\mathbf 1\!
+\left[K_{\mathrm{ef}}^{(b)}=k\right]
+\]</p>
+<p>La V13 no presenta un número único sin su probabilidad. Una conclusión formal debe tener la forma:</p>
+<blockquote>
+<p>El número modal fue \(k\), con probabilidad posterior aproximada \(p\); otros valores conservaron la probabilidad restante.</p>
+</blockquote>
+<h3>Matriz de consenso</h3>
+<p>Para cada par de eventos:</p>
+<p>\[
+C_{ef}
+=
+\frac{
+\sum_b
+\mathbf 1[z_e^{(b)}=z_f^{(b)}]
+}{
+\sum_b
+\mathbf 1[e,f\text{ fueron evaluables en }b]
+}
+\]</p>
+<p>Los territorios finales se obtienen de bloques de alta coasignación. La pertenencia de un evento es el consenso medio con los demás eventos de su bloque.</p>
+<h3>Superficie territorial</h3>
+<p>Para el territorio \(k\), las superficies eventuales se acumulan:</p>
+<p>\[
+U_k(x)
+=
+\frac{
+\sum_{e:z_e=k}
+Q_e\,\pi_e(x)
+}{
+\sum_{e:z_e=k}Q_e
+}
+\]</p>
+<p>Se presentan únicamente sus regiones acumuladas 50 % y 95 %. Los polígonos individuales de cada evento permanecen como capa opcional y no se confunden con territorios.</p>
+<h3>Persistencia territorial</h3>
+<p>Un territorio se considera persistente cuando satisface simultáneamente:</p>
+<ol>
+<li>mínimo de días independientes;</li>
+<li>pertenencia media suficiente;</li>
+<li>consenso interno mínimo;</li>
+<li>probabilidad posterior suficiente para el número modal de territorios;</li>
+<li>representación en más de una estación ancla cuando los datos lo permiten.</li>
+</ol>
+<h3>Papel de HDBSCAN</h3>
+<p>HDBSCAN permanece como auditoría secundaria. Se compara su partición con la mezcla bayesiana mediante el índice Rand ajustado. No determina el número principal de territorios ni se optimiza visualmente con sliders.</p>
+<h3>Ejemplo numérico</h3>
+<p>Supóngase que 200 remuestreos producen:</p>
+<p>\[
+P(K=2)=0.64,
+\qquad
+P(K=3)=0.29,
+\qquad
+P(K=4)=0.07.
+\]</p>
+<p>La lectura correcta es que dos territorios tienen el mayor respaldo, pero tres siguen siendo una alternativa relevante. No sería correcto afirmar que existen exactamente dos sin mencionar esa incertidumbre.</p>
+<h3>Supuestos</h3>
+<ul>
+<li>los eventos consolidados representan cantos distintos;</li>
+<li>las superficies \(\pi_e(x)\) resumen razonablemente la incertidumbre espacial;</li>
+<li>la estructura espacio-temporal de cada territorio puede aproximarse localmente mediante una distribución elíptica;</li>
+<li>el remuestreo por día captura una parte importante de la dependencia temporal;</li>
+<li>las grabadoras y el clasificador no generan sesgos espaciales extremos no modelados.</li>
+</ul>
+<h3>Fallos posibles</h3>
+<ul>
+<li>territorios no gaussianos o con formas muy irregulares;</li>
+<li>pocos días o pocos eventos por territorio;</li>
+<li>desplazamiento real del territorio durante la campaña;</li>
+<li>superficies eventuales demasiado amplias;</li>
+<li>componentes que representan fases temporales de un mismo territorio;</li>
+<li>estructura impuesta por la disposición de las grabadoras.</li>
+</ul>
+<h3>Sensibilidad obligatoria</h3>
+<p>Se debe repetir:</p>
+<ul>
+<li>solo con eventos multi-sensor;</li>
+<li>incluyendo eventos solitarios;</li>
+<li>con distintos priors de concentración;</li>
+<li>con distintos pesos temporales;</li>
+<li>excluyendo una estación cada vez;</li>
+<li>remuestreando días y posiciones.</li>
+</ul>
+<h3>Visual correspondiente</h3>
+<ul>
+<li>mapa de territorios bayesianos con ráster, 50 % y 95 %;</li>
+<li>distribución posterior de \(K\);</li>
+<li>tabla de pertenencia y estabilidad por territorio;</li>
+<li>matriz de consenso descargable;</li>
+<li>HDBSCAN como tabla de auditoría secundaria.</li>
+</ul></div>
+</details>
+</div>
+
+<section id="horario">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>6. Dinámica diaria de eventos consolidados</h2>
+      <p>¿A qué horas aumenta la tasa de eventos después de corregir por esfuerzo de grabación?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/03_reloj_eventos_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> el reloj usa eventos locales consolidados por hora grabada, no filas crudas del clasificador.</div>
+  </div>
+</section>
+
+<section id="intervalos">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>7. Procesos estocásticos del tiempo entre eventos</h2>
+      <p>¿Cuál es la distribución de espera entre eventos consolidados en segundos, minutos, horas o días?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/04_procesos_temporales_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> se calcularon 293 intervalos consecutivos para la campaña.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de los intervalos</summary>
+<div class="math-content"><h2>Procesos estocásticos del tiempo entre eventos</h2>
+<h3>Pregunta científica</h3>
+<p>¿Los eventos aparecen como un proceso aproximadamente aleatorio, en ráfagas, con regularidad o con autoexcitación temporal?</p>
+<h3>Datos utilizados</h3>
+<p>Tiempos absolutos de los eventos acústicos consolidados. El análisis se realiza para la campaña completa y por territorio candidato.</p>
+<h3>Unidad de análisis</h3>
+<p>El intervalo entre dos eventos consecutivos dentro del mismo ámbito:</p>
+<p>\[
+\Delta t_i=t_i-t_{i-1}.
+\]</p>
+<h3>Proceso de Poisson homogéneo</h3>
+<p>La hipótesis basal supone una tasa constante \(\lambda\):</p>
+<p>\[
+N(t)\sim\operatorname{Poisson}(\lambda t),
+\qquad
+\Delta t\sim\operatorname{Exponencial}(\lambda).
+\]</p>
+<h3>Procesos de renovación</h3>
+<p>Se comparan distribuciones Exponencial, Gamma, Weibull y Lognormal. En particular, para Weibull:</p>
+<p>\[
+f(t)=
+\frac{k}{\lambda}
+\left(\frac{t}{\lambda}\right)^{k-1}
+\exp\left[-\left(\frac{t}{\lambda}\right)^k\right].
+\]</p>
+<p>Interpretación del parámetro de forma:</p>
+<ul>
+<li>\(k<1\): agrupamiento o ráfagas;</li>
+<li>\(k\approx1\): comportamiento cercano a Poisson;</li>
+<li>\(k>1\): mayor regularidad temporal.</li>
+</ul>
+<h3>Comparación de modelos</h3>
+<p>Para cada modelo:</p>
+<p>\[
+\operatorname{AICc}
+=
+2p-2\ell
++
+\frac{2p(p+1)}{n-p-1},
+\]</p>
+<p>\[
+\operatorname{BIC}
+=p\log n-2\ell.
+\]</p>
+<p>Los pesos de Akaike son:</p>
+<p>\[
+w_m=
+\frac{\exp(-\Delta_m/2)}
+{\sum_r\exp(-\Delta_r/2)}.
+\]</p>
+<h3>Poisson no homogéneo</h3>
+<p>La tasa se permite variar con hora y día de campaña:</p>
+<p>\[
+Y_b\sim\operatorname{Poisson}(\mu_b),
+\]</p>
+<p>\[
+\log\mu_b
+=
+\log E_b
++
+\beta_0
++
+\sum_{h=1}^{2}
+\left[
+a_h\sin(2\pi h\,H_b/24)
++b_h\cos(2\pi h\,H_b/24)
+\right]
++c_1D_b+c_2D_b^2.
+\]</p>
+<p>Aquí \(E_b\) es el esfuerzo en sensor-horas y entra como offset.</p>
+<h3>Hawkes exploratorio</h3>
+<p>Para evaluar posible autoexcitación:</p>
+<p>\[
+\lambda(t)=
+\mu+
+\sum_{t_i<t}
+\alpha\beta
+\exp[-\beta(t-t_i)],
+\qquad 0<\alpha<1.
+\]</p>
+<p>\(\alpha\) es la proporción esperada de eventos desencadenados. Este modelo es exploratorio y no se interpreta como respuesta biológica sin revisar los audios.</p>
+<h3>Visual correspondiente</h3>
+<p>La figura muestra supervivencia empírica y curvas ajustadas. Un selector cambia entre segundos, minutos, horas y días, mientras el hover conserva siempre el formato exacto:</p>
+<p><code>días · HH:MM:SS.sss</code>.</p>
+<h3>Limitaciones</h3>
+<ul>
+<li>las pausas de grabación pueden censurar intervalos;</li>
+<li>mezclar territorios diferentes altera la distribución;</li>
+<li>la dependencia diaria reduce el tamaño efectivo de muestra;</li>
+<li>Hawkes requiere más eventos que los modelos de renovación;</li>
+<li>una buena distribución estadística no prueba un mecanismo conductual.</li>
+</ul></div>
+</details>
+</div>
+
+<section id="vecinos">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>8. Auditoría de codetección por aristas inmediatas</h2>
+      <p>¿Qué muestran exclusivamente las aristas inmediatas como control frente al análisis multicorona de alcance?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/05_codeteccion_vecinos_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> esta figura se conserva como auditoría de primer orden; el análisis principal de distancia se encuentra en la sección de alcance operacional.</div>
+  </div>
+</section>
+
+<section id="fuentes">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>9. Concurrencia y mínimo de fuentes</h2>
+      <p>¿Qué pares de eventos no pueden explicarse por el desplazamiento de una sola fuente?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/07_evidencia_minimo_fuentes_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> cada punto del gráfico es un par de eventos incompatible con una sola fuente. La cota inferior fue 4 y la cota superior greedy 4.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de concurrencia y cotas</summary>
+<div class="math-content"><h2>Concurrencia y mínimo de fuentes acústicas</h2>
+<h3>Pregunta científica</h3>
+<p>¿Cuándo dos eventos locales son incompatibles con una única fuente móvil y, por tanto, exigen al menos dos fuentes acústicas?</p>
+<h3>Eventos concurrentes</h3>
+<p>Dos eventos \(e\) y \(f\) son concurrentes cuando sus intervalos se solapan o su separación es pequeña:</p>
+<p>\[
+\Delta t_{ef}=
+\max(0,a_e-b_f,a_f-b_e).
+\]</p>
+<p>Además, sus anclas no deben ser vecinas inmediatas dentro del mismo evento local.</p>
+<h3>Distancia entre regiones</h3>
+<p>Sea \(R_{e,95}\) la región 95 % del evento. La distancia mínima es</p>
+<p>\[
+D_{ef}=
+\min_{x\in R_{e,95},\,y\in R_{f,95}}d(x,y).
+\]</p>
+<p>Una sola fuente con velocidad máxima \(V_{\max}\) es incompatible cuando</p>
+<p>\[
+D_{ef}>
+V_{\max}\Delta t_{ef}+B,
+\]</p>
+<p>donde \(B\) es un margen espacial de incertidumbre.</p>
+<h3>Grafo de incompatibilidad</h3>
+<p>Cada evento es un nodo. Se coloca una arista cuando dos eventos son incompatibles con una sola fuente. Si \(G\) es ese grafo:</p>
+<p>\[
+\omega(G)\le K_{\min}\le\chi(G),
+\]</p>
+<p>donde:</p>
+<ul>
+<li>\(\omega(G)\): tamaño de una clique de eventos mutuamente incompatibles;</li>
+<li>\(\chi(G)\): número cromático;</li>
+<li>\(K_{\min}\): mínimo de fuentes requerido por los datos.</li>
+</ul>
+<p>La V13 reporta una cota inferior por clique y una cota superior mediante coloreo greedy.</p>
+<h3>Interpretación</h3>
+<p>Una detección simultánea distante y no contigua no se fusiona. Puede convertirse en evidencia de dos fuentes concurrentes, especialmente si las regiones 95 % son disjuntas.</p>
+<h3>Límite</h3>
+<p>La inferencia depende de \(V_{\max}\), del margen espacial y de la sincronización. Se presenta como sensibilidad, no como conteo exacto de individuos.</p>
+<h3>Visualización de la evidencia de múltiples fuentes</h3>
+<p>La V13 no resume la cota en una tarjeta vacía. Para cada par de eventos representa en el eje X el intervalo temporal \(\Delta t\) y en el eje Y la distancia mínima entre sus regiones 95 %:</p>
+<p>\[
+D_{ef}=\min_{x\in R_e^{95},\,y\in R_f^{95}} d(x,y).
+\]</p>
+<p>La frontera de una sola fuente es</p>
+<p>\[
+D_{\mathrm{permitido}}=v_{\max}\Delta t+u.
+\]</p>
+<p>Los puntos situados por encima de la frontera son incompatibles con una sola fuente bajo ese escenario. Así se observa qué pares concretos sostienen la cota y no solamente el número final.</p></div>
+</details>
+</div>
+
+<section id="protocolos">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>10. Optimización del protocolo de grabación</h2>
+      <p>¿Qué ciclo conserva eventos localizables y utilización con menor almacenamiento?</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/08_pareto_protocolos_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading"><strong>Lectura automática:</strong> protocolo recomendado: <strong>60/0</strong>. Protocolo no dominado con el mejor equilibrio entre eventos localizables, utilización recuperada y almacenamiento.</div>
+  </div>
+</section>
+
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa de la optimización de protocolos</summary>
+<div class="math-content"><h2>Optimización del protocolo de grabación</h2>
+<h3>Pregunta científica</h3>
+<p>¿Qué ciclo encendido/apagado conserva mejor la detectabilidad, la localización y los territorios con menor almacenamiento?</p>
+<h3>Protocolos</h3>
+<p>Un protocolo \(p=(u,v)\) graba \(u\) minutos y descansa \(v\) minutos. Su fracción nominal de almacenamiento es</p>
+<p>\[
+C_p=\frac{u}{u+v}.
+\]</p>
+<p>Se evalúan, entre otros:</p>
+<p>\[
+59/1,\quad 30/30,\quad 15/15,\quad 10/20,\quad 5/10,\quad 2/13,\quad 1/14.
+\]</p>
+<h3>Todas las fases</h3>
+<p>Para evitar favorecer arbitrariamente un inicio, se prueban todas las fases del ciclo:</p>
+<p>\[
+\phi\in\{0,\ldots,u+v-1\}.
+\]</p>
+<h3>Métricas</h3>
+<p>Para cada protocolo y fase se calcula:</p>
+<p>\[
+R_{\mathrm{evento}}
+=
+\frac{\text{eventos capturados}}
+{\text{eventos observados}},
+\]</p>
+<p>\[
+R_{\mathrm{localizable}}
+=
+\frac{\text{eventos multi-sensor capturados}}
+{\text{eventos multi-sensor observados}},
+\]</p>
+<p>\[
+R_{\mathrm{territorio}}
+=
+\frac{\text{territorios representados}}
+{\text{territorios candidatos}},
+\]</p>
+<p>y el solapamiento de utilización:</p>
+<p>\[
+O_U=
+\sum_x\min\{U_{\mathrm{completo}}(x),U_p(x)\}.
+\]</p>
+<p>También se calcula eventos localizables por unidad de almacenamiento.</p>
+<h3>Sincronización</h3>
+<p>Para triangulación y co-detección, todos los sensores deben compartir la misma fase. Un protocolo escalonado puede aumentar cobertura temporal global, pero destruye la simultaneidad espacial y se analiza por separado.</p>
+<h3>Frontera de Pareto</h3>
+<p>Un protocolo es dominado si otro usa igual o menos almacenamiento y logra igual o mayor recuperación en todas las métricas principales, con mejora estricta en al menos una.</p>
+<p>La recomendación principal se elige entre protocolos no dominados, no mediante un único puntaje oculto.</p>
+<h3>Interpretación</h3>
+<p>La grabación continua maximiza detección para el mismo periodo calendario. La optimización busca el mejor compromiso cuando almacenamiento, batería o duración total de campaña son limitantes.</p></div>
+</details>
+</div>
+
+
+<section id="comparacion-2025-2026">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>11. Mapa comparativo interanual: monitoreo 2025 (Pedro) vs. nuevo monitoreo (P01281–P01412)</h2>
+      <p>Use los botones superiores del mapa para alternar entre el zoom al sector histórico 2025 (coincidencias de latitud/longitud) y el paisaje completo 2026 con las 4 nuevas zonas descubiertas.</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="mapas/mapa_comparativo_2025_2026_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading">
+      <strong>Síntesis espacial:</strong> En el polígono histórico 2025 persisten activas e intensificadas <strong>P01407 ↔ P01255 (19.96 m)</strong>, <strong>P01389 ↔ P01239/P01234/P01240 (71.5–86.0 m)</strong> y <strong>P01297 ↔ P01249 (213.9 m)</strong>, y aparece actividad intensa al sur en <strong>P01287</strong>; en cambio, cayó a 0 en el suroeste (<strong>P01384</strong>) y noreste inmediato (<strong>P01387</strong>). Fuera del área 2025 (&gt;300 m) se descubrieron <strong>4 nuevas zonas de presencia</strong>.
+    </div>
+  </div>
+</section>
+<section id="estadistica-2025-2026">
+  <div class="viewport-module">
+    <header class="module-head">
+      <h2>12. Diagnóstico estadístico 2025 vs. 2026: persistencia, activación local, disminución y nuevas zonas</h2>
+      <p>Seleccione cada una de las 4 pestañas superiores para ver: (1) tasas en sitios coincidentes, (2) destino de los 16 puntos positivos de 2025, (3) ranking de nuevas zonas y (4) tabla completa punto por punto.</p>
+    </header>
+    <div class="visual-frame">
+      <iframe src="graficos/09_comparacion_2025_2026_v13.html" loading="lazy"></iframe>
+    </div>
+    <div class="module-reading">
+      <strong>Síntesis matemática:</strong> Retención de presencia en los puntos positivos de 2025: <strong>φ = 68.8% (11/16 puntos)</strong>; disminución local en el borde suroeste/noreste: <strong>ε = 31.2% (5/16)</strong>; paso de negativo en 2025 a positivo en 2026 dentro del sector histórico: <strong>γ = 15.8% (3/19)</strong>; aporte de las nuevas zonas de expansión (&gt;300 m): <strong>87.9% de todas las anclas de 2026</strong>.
+    </div>
+  </div>
+</section>
+<div class="math-wrap">
+<details class="math">
+<summary>Ver matemática completa del análisis comparativo interanual (emparejamiento espacial, IRR de Poisson y transiciones φ, ε, γ)</summary>
+<div class="math-content">
+<h3>18. Matemática del análisis comparativo interanual (2025 vs. 2026)</h3>
+<p><strong>1. Equivalencia espacial entre estaciones:</strong> Cada estación histórica \(s_i^{(25)} \in \mathcal{S}_{2025}\) se vincula en coordenadas métricas UTM 17S con la estación nueva de igual o más cercana latitud y longitud \(\pi(s_i^{(25)}) = \arg\min_{s_j^{(26)}} \|\mathbf{u}(s_i^{(25)}) - \mathbf{u}(s_j^{(26)})\|_2\). Las estaciones con \(d_{\min}(s_j^{(26)}, \mathcal{S}_{2025}) \le 300\text{ m}\) evalúan el sector histórico (frente a su punto más cercano y frente a su vecindad local \(\mathcal{V}_j^{(25)}\)), y aquellas con \(d_{\min} &gt; 300\text{ m}\) evalúan el dominio de expansión \(\mathcal{S}_{2026}^{\text{exp}}\).</p>
+<p><strong>2. Tasas por unidad de esfuerzo y prueba condicional exacta de Poisson:</strong> Con conteos \(N_{s,t} \sim \text{Poisson}(\lambda_{s,t} E_{s,t})\) y esfuerzo \(E_{s,t}\) en horas-sensor, la tasa normalizada es \(\hat{\lambda}_{s,t}^{(100\text{h})} = 100 N_{s,t} / E_{s,t}\), la razón de tasas es \(\widehat{\text{IRR}}_s = \frac{(N_{s,2026}+0.5)/E_{s,2026}}{(N_{s,2025}+0.5)/E_{s,2025}}\) y bajo \(H_0: \lambda_{s,2025} = \lambda_{s,2026}\) se cumple exactamente \(N_{s,2026} \mid (N_{s,2025}+N_{s,2026}=m) \sim \text{Binomial}(m, E_{s,2026}/(E_{s,2025}+E_{s,2026}))\).</p>
+<p><strong>3. Transiciones de ocupación aparente:</strong> Sobre los estados binarios de presencia de anclas \(z_{s,t} = \mathbb{I}(N_{s,t}^{\text{ancla}} &gt; 0)\) se cuantifican la persistencia \(\hat{\phi} = P(z_{2026}=1 \mid z_{2025}=1) = 11/16 = 68.8\%\), la disminución/extinción local aparente \(\hat{\epsilon} = 1-\hat{\phi} = 5/16 = 31.2\%\), la activación de sitios negativos en 2025 \(\hat{\gamma} = P(z_{2026}=1 \mid z_{2025}=0) = 3/19 = 15.8\%\) y el aporte de zonas nuevas en expansión (\(87.9\%\) de las anclas de 2026).</p>
+</div>
+</details>
+</div>
+
+</main>
+<footer class="footer">
+  V13 · matemática leída prioritariamente desde matematica_dashboard_v13.txt · utilización acústica relativa, no localización TDOA ni identificación individual directa.
+</footer>
+<script>
+const sidebarToggle=document.getElementById('sidebarToggle');
+sidebarToggle.addEventListener('click',()=>{
+ if(window.matchMedia('(max-width:980px)').matches){
+   document.body.classList.toggle('mobile-sidebar-open');
+ }else{
+   document.body.classList.toggle('sidebar-collapsed');
+ }
+});
+document.querySelectorAll('.sidebar a').forEach(link=>link.addEventListener('click',()=>{
+ if(window.matchMedia('(max-width:980px)').matches)document.body.classList.remove('mobile-sidebar-open');
+}));
+document.querySelectorAll('details.math').forEach(detail=>detail.addEventListener('toggle',()=>{
+ if(detail.open&&window.MathJax)MathJax.typesetPromise([detail]);
+}));
+window.addEventListener('load',()=>{if(window.MathJax)MathJax.typesetPromise();});
+document.querySelectorAll('iframe').forEach(frame=>{
+  const resize=()=>{
+    try{
+      const win=frame.contentWindow;
+      if(win&&win.map&&win.map.invalidateSize)win.map.invalidateSize();
+      const plot=win&&win.document?win.document.querySelector('.plotly-graph-div'):null;
+      if(plot&&win.Plotly)win.Plotly.Plots.resize(plot);
+    }catch(error){}
+  };
+  frame.addEventListener('load',resize);
+  new ResizeObserver(resize).observe(frame);
+});
+</script>
+</body>
+</html>
