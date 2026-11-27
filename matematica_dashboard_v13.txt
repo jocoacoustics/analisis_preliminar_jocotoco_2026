@@ -1,0 +1,1439 @@
+# Matemática completa del dashboard V13
+
+Este archivo es la fuente metodológica externa del dashboard. El notebook lee primero `latex/matematica_dashboard_v13.txt`; el Markdown es un respaldo idéntico. Cada sección se extrae entre las marcas `BLOQUE` y `FIN BLOQUE`, se protege antes de convertirla a HTML y MathJax renderiza las expresiones sin destruir barras invertidas.
+
+> **Fuente de detecciones:** `data/Triangulacion_Clasificador_Jocotoco_v3_score_minimo_0.01.csv`.
+>
+> **Regla central:** una detección con confianza \(q\ge 0.17\) puede iniciar un evento. Cualquier detección con \(q\ge 0.01\), incluso otra detección fuerte, puede apoyarlo si cumple la tolerancia temporal y existe continuidad espacial.
+>
+> **Cambio principal V13:** se comparan dos extensiones espaciales: una corona inmediata y multicorona continua. La multicorona jamás salta un vacío: un punto de corona \(C_r\) solo entra si está conectado con un apoyo positivo aceptado de \(C_{r-1}\). El primer sensor activo sin detección detiene únicamente esa rama.
+>
+> **Alcance operacional:** la V13 estima supervivencia espacial, hazard, probabilidad de codetección y cambio de confianza con la separación entre sensores. Estas magnitudes describen este sistema de grabación, campaña, umbral y clasificador; no son una distancia física universal de propagación ni la distancia exacta ave–micrófono.
+
+<!-- BLOQUE: esfuerzo -->
+## Esfuerzo observado y no-detección
+
+### Pregunta científica
+
+¿En qué sensores y momentos existió grabación verificable, de modo que una ausencia de detección pueda interpretarse como una no-detección observada y no como falta de esfuerzo?
+
+### Datos y unidad de análisis
+
+La unidad mínima es el intervalo de un archivo de audio en un punto. Para el sensor \(j\), el archivo \(m\) cubre
+
+\[
+G_{jm}=[g^{\mathrm{ini}}_{jm},g^{\mathrm{fin}}_{jm}).
+\]
+
+El indicador de actividad es
+
+\[
+A_j(t)=\mathbf 1\!\left[t\in\bigcup_m G_{jm}\right].
+\]
+
+### Símbolos
+
+| Símbolo | Significado | Unidad |
+|---|---|---|
+| \(j\) | sensor o punto de monitoreo | índice |
+| \(m\) | archivo de audio | índice |
+| \(t\) | instante evaluado | fecha-hora |
+| \(G_{jm}\) | intervalo cubierto por el archivo \(m\) | segundos |
+| \(A_j(t)\) | actividad verificada del sensor | 0/1 |
+
+### Ejemplo
+
+Si P01220 tiene un archivo desde 06:00:00 hasta 06:59:59, entonces
+
+\[
+A_{\mathrm{P01220}}(06{:}35{:}00)=1.
+\]
+
+Si P01221 no posee un archivo que cubra ese instante, \(A_{\mathrm{P01221}}(06{:}35{:}00)=0\). Su ausencia no se usa como evidencia negativa.
+
+### Interpretación
+
+Un sensor sin detección solo restringe la zona probable cuando estuvo activo. Los sensores inactivos se ignoran: no apoyan ni penalizan el evento.
+
+### Supuestos y fallos
+
+- La hora declarada en `Informacion Grabaciones.csv` representa correctamente el inicio del archivo.
+- La duración configurada del archivo debe cubrir todos los `start_time` observados.
+- Relojes desfasados pueden producir falsas no-detecciones; por eso la simultaneidad se estudia bajo varias tolerancias.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: anclas_apoyos -->
+## Anclas y apoyos
+
+### Pregunta científica
+
+¿Cómo se evita que millones de scores bajos generen falsos eventos, sin perder señales débiles que aparecen simultáneamente junto a una detección robusta?
+
+### Definición
+
+Cada observación consolidada de un sensor es
+
+\[
+D_{j,r}=(I_{j,r},q_{j,r},\mathbf s_j),
+\]
+
+donde \(I_{j,r}\) es su intervalo, \(q_{j,r}\) la confianza y \(\mathbf s_j\) la posición del sensor.
+
+Una observación puede iniciar un evento cuando
+
+\[
+q_{j,r}\ge \tau_A=0.17.
+\]
+
+Cualquier observación puede apoyar un evento cuando
+
+\[
+q_{j,r}\ge \tau_L=0.01.
+\]
+
+No existe una prohibición especial para valores mayores de 0.17: otra detección fuerte también puede ser apoyo si está en un sensor vecino inmediato y cumple la compatibilidad temporal.
+
+### Regla lógica
+
+\[
+\text{evento nuevo}\Rightarrow q\ge0.17,
+\]
+
+pero
+
+\[
+\text{miembro de un evento}\Rightarrow q\ge0.01.
+\]
+
+### Ejemplo
+
+- P1: \(q=0.31\). Puede iniciar el evento.
+- P2, vecino inmediato: \(q=0.012\). Puede apoyar el evento si es simultáneo.
+- P3, vecino inmediato: \(q=0.24\). También puede apoyar el mismo evento.
+- P4, no vecino inmediato: \(q=0.40\). No se fusiona con P1 por esta regla; se conserva como otro evento potencialmente concurrente.
+
+### Interpretación
+
+El umbral 0.17 controla el nacimiento de eventos. El mínimo 0.01 controla qué información débil puede incorporarse localmente. La confianza no se interpreta como distancia ni como probabilidad calibrada de presencia.
+
+### Sensibilidad
+
+El dashboard informa cuántos eventos y apoyos aparecen para tolerancias temporales de 1, 5, 10, 15, 30, 45 y 60 s. Los escenarios amplios representan coactividad y no necesariamente el mismo canto.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: vecindad -->
+## Red Voronoi–Delaunay y definición de coronas
+
+### Pregunta científica
+
+¿Qué sensores pueden informar sobre el mismo evento sin imponer un radio arbitrario y sin incorporar estaciones exteriores mediante saltos?
+
+### Grafo de la red
+
+Cada punto de monitoreo es un nodo de un grafo \(G=(V,E)\). Dos puntos \(i\) y \(j\) comparten una arista cuando son vecinos de primer orden en la triangulación de Delaunay, equivalente a que sus celdas de Voronoi compartan un borde:
+
+\[
+(i,j)\in E_D.
+\]
+
+La distancia de grafo desde el ancla \(a\) define las coronas:
+
+\[
+C_r(a)=\{j\in V:\operatorname{dist}_G(a,j)=r\}.
+\]
+
+- \(C_0(a)=\{a\}\): ancla.
+- \(C_1(a)\): vecinos inmediatos.
+- \(C_2(a)\): vecinos alcanzables en dos aristas, excluyendo coronas anteriores.
+- \(C_3(a)\): tres aristas, y así sucesivamente.
+
+### Dos modos evaluados
+
+**Una corona** usa solamente
+
+\[
+L_1(a)=C_0(a)\cup C_1(a).
+\]
+
+**Multicorona continua** puede avanzar hasta una corona máxima configurada, pero solo mediante ramas positivas contiguas. La pertenencia a \(C_r\) no basta por sí sola.
+
+### Ejemplo geométrico
+
+En la cadena P1—P2—P3—P4, con P1 como ancla:
+
+| Punto | Corona | Relación |
+|---|---:|---|
+| P1 | 0 | ancla |
+| P2 | 1 | vecino inmediato de P1 |
+| P3 | 2 | vecino de P2, no de P1 |
+| P4 | 3 | vecino de P3 |
+
+El modo de una corona solo evalúa P2. El modo multicorona puede evaluar P3 únicamente si P2 fue aceptado como apoyo positivo; P4 requiere además que P3 haya sido aceptado.
+
+### Interpretación y limitación
+
+La corona es topológica, no una banda de metros. Dos aristas de la misma corona pueden tener longitudes diferentes. Por eso la V13 guarda simultáneamente:
+
+- número de corona;
+- distancia directa ancla–sensor;
+- distancia acumulada a lo largo de la rama.
+
+La corona controla continuidad; los análisis de alcance usan metros reales.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: multicorona -->
+## Multicorona continua sin saltos
+
+### Pregunta científica
+
+¿Cómo incorporar sensores exteriores sin permitir que una detección de tercera corona se una al evento cuando falta evidencia en la segunda?
+
+### Estados de una rama
+
+Para el evento \(e\), una rama es una secuencia de nodos contiguos
+
+\[
+a=s_0\sim s_1\sim\cdots\sim s_r,
+\]
+
+donde \(s_k\in C_k(a)\). Cada sensor activo recibe uno de cuatro estados:
+
+1. `positive`: detección aceptada y usada.
+2. `first_failure`: primer sensor activo sin detección; detiene la rama.
+3. `excluded_positive_after_gap`: detección exterior observada después de un vacío; no entra al evento.
+4. `excluded_after_gap`: sensor posterior a un vacío sin detección; solo se conserva para auditoría.
+
+### Regla recursiva
+
+Sea \(A_r\) el conjunto de apoyos positivos aceptados en la corona \(r\). Entonces
+
+\[
+A_0=\{a\},
+\]
+
+\[
+A_r=\left\{j\in C_r(a):
+Y_{ej}=1,\;
+\exists i\in A_{r-1}\text{ con }(i,j)\in E_D,\;
+\delta(D_a,D_j)\le T_{aj}
+\right\}.
+\]
+
+La V13 también exige compatibilidad con el padre aceptado para evitar una rama temporalmente incoherente:
+
+\[
+\delta(D_i,D_j)\le T_{ij}.
+\]
+
+### Prohibición explícita de salto
+
+Si \(A_{r-1}=\varnothing\) en una rama, ningún punto exterior de esa rama puede entrar:
+
+\[
+A_{r-1}=\varnothing\quad\Longrightarrow\quad A_r=A_{r+1}=\cdots=\varnothing.
+\]
+
+Una detección exterior excluida no se elimina del catálogo general: puede iniciar su propio evento cuando \(q\ge0.17\).
+
+### Ejemplo numérico
+
+Suponga:
+
+| Punto | Corona | Detectado | Distancia de ruta | Resultado |
+|---|---:|---:|---:|---|
+| A | 0 | sí, \(q=0.31\) | 0 m | ancla |
+| B | 1 | sí, \(q=0.08\) | 48 m | apoyo aceptado |
+| C | 2 | no | 103 m | primer fallo |
+| D | 3 | sí, \(q=0.22\) | 162 m | excluido después del vacío |
+
+D no deforma la superficie de A. Si \(q_D\ge0.17\), D permanece disponible como otra ancla potencial.
+
+### Ramas independientes
+
+Un fallo detiene solo su rama. Si desde B salen dos ramas, B—C y B—E, un fallo en C no impide que E continúe cuando E es positivo y compatible.
+
+### Visual correspondiente
+
+En el mapa:
+
+- ancla: naranja;
+- apoyos continuos: amarillo;
+- ramas válidas: línea amarilla sólida con menor grosor en coronas exteriores;
+- primer fallo: gris con línea discontinua;
+- puntos después del vacío: símbolo tenue y capa apagable;
+- etiqueta `C0`, `C1`, `C2`, etc.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: simultaneidad -->
+## Compatibilidad temporal seleccionable
+
+### Pregunta científica
+
+¿Cuándo dos detecciones pueden tratarse como evidencia del mismo evento bajo una ventana de codetección elegida por el usuario?
+
+### Distancia entre intervalos
+
+Para detecciones \(D_i\) y \(D_j\), con intervalos \(I_i=[a_i,b_i]\) e \(I_j=[a_j,b_j]\), la separación simétrica es
+
+\[
+\delta(D_i,D_j)=\max(0,a_i-b_j,a_j-b_i).
+\]
+
+Si se solapan, \(\delta=0\).
+
+### Tolerancia por pareja
+
+\[
+T_{ij}(W)=W+\varepsilon_{\rm reloj}+\frac{d(i,j)}{c},
+\]
+
+donde:
+
+- \(W\in\{1,5,10,15,30,45,60\}\) s es la ventana seleccionable;
+- \(\varepsilon_{\rm reloj}\) cubre incertidumbre de sincronización;
+- \(d(i,j)/c\) es la diferencia máxima aproximada por propagación a velocidad \(c\approx343\,\mathrm{m/s}\).
+
+### Condiciones multicorona
+
+Cada apoyo exterior debe ser compatible directamente con el ancla:
+
+\[
+\delta(D_a,D_j)\le T_{aj}(W),
+\]
+
+y con el padre aceptado de su rama:
+
+\[
+\delta(D_{p(j)},D_j)\le T_{p(j)j}(W).
+\]
+
+Esto evita un efecto dominó donde cada pareja consecutiva coincide, pero el último sensor ya no es compatible con el evento original.
+
+### Sensibilidad
+
+El dashboard sincroniza las mismas siete tolerancias en:
+
+- explorador de alcance;
+- video temporal;
+- tablas de sensibilidad;
+- una corona frente a multicorona.
+
+La ventana de 5 s sigue siendo el escenario principal. Las ventanas mayores se interpretan como coactividad creciente y tienen mayor riesgo de fusionar vocalizaciones diferentes.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: superficie_evento -->
+## Superficie probabilística del evento: una corona y multicorona
+
+### Pregunta científica
+
+¿Cómo se transforma el patrón de sensores positivos y primeros fallos en una región continua 50/95 % de posible origen?
+
+### Superficie base de una corona
+
+La superficie inicial \(\pi_e^{C1}(s)\) se construye dentro del dominio local del ancla mediante interpolación espacial de evidencia nodal. El peso positivo relativo es
+
+\[
+z_{ej}^{C1}=\frac{q_{ej}}{q_e^{\max}}.
+\]
+
+Un vecino activo sin detección aporta valor cero. Un sensor inactivo se omite.
+
+### Actualización multicorona
+
+Para un apoyo continuo exterior, la V13 incorpora la supervivencia espacial estimada excluyendo el día del propio evento:
+
+\[
+z_{ej}^{MC}=\frac{q_{ej}}{q_e^{\max}}
+\max\left\{\widehat S_{-d(e)}(\ell_{ej}),w_{\min}\right\},
+\]
+
+donde:
+
+- \(\ell_{ej}\) es la distancia acumulada de la rama;
+- \(\widehat S_{-d(e)}\) es Kaplan–Meier ajustada sin usar el día de \(e\);
+- \(w_{\min}=0.15\) evita borrar una detección exterior realmente observada solo porque sea rara.
+
+El primer fallo recibe
+
+\[
+z_{ej}^{MC}=0.
+\]
+
+Los puntos posteriores a un vacío no se usan:
+
+\[
+\text{excluded after gap}\quad\Longrightarrow\quad j\notin\Omega_e^{MC}.
+\]
+
+### Normalización
+
+La evidencia interpolada \(S_e(s)\) se transforma en densidad espacial relativa:
+
+\[
+\pi_e(s)=\frac{\max\{S_e(s),0\}}
+{\int_{\Omega_e}\max\{S_e(u),0\}\,du}.
+\]
+
+Las regiones de mayor densidad contienen masa acumulada de 50 % y 95 %.
+
+### Comparación gráfica
+
+El explorador ofrece:
+
+- una corona;
+- multicorona continua;
+- comparación lado a lado.
+
+La tabla de auditoría calcula cambio de área, desplazamiento del centro, corona máxima y distancia máxima continua. Una región más amplia no es automáticamente peor: puede representar honestamente contradicción o incertidumbre adicional.
+
+### Ejemplo
+
+Si la superficie C1 tiene área 95 % de 1.80 ha y la multicorona 1.25 ha:
+
+\[
+\Delta A_{95}=\frac{1.25-1.80}{1.80}=-0.306,
+\]
+
+la multicorona redujo el área 30.6 %. Esto solo se considera mejora si las detecciones exteriores y primeros fallos están correctamente asociados y los sensores estuvieron activos.
+
+### Alcance interpretativo
+
+La confianza del clasificador se usa como soporte relativo, no como presión sonora. Sin TDOA, amplitudes calibradas ni posición conocida del emisor, \(\pi_e\) es una superficie de soporte espacial relativo, no una triangulación exacta.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: supervivencia -->
+## Supervivencia espacial de ramas continuas
+
+### Pregunta científica
+
+¿Hasta qué distancia suele mantenerse una cadena contigua de codetección antes del primer sensor activo sin detección?
+
+### Unidad de análisis
+
+La unidad es una rama evento–red. Para cada rama \(b\) del evento \(e\):
+
+\[
+T_{eb}=\text{distancia acumulada hasta su terminación}.
+\]
+
+El indicador es
+
+\[
+\Delta_{eb}=\begin{cases}
+1,&\text{la rama termina en primer fallo},\\
+0,&\text{termina positiva en el borde o fin de red}.
+\end{cases}
+\]
+
+Cuando \(\Delta=0\), la observación es censurada a la derecha: sabemos que la continuidad llegó al menos hasta \(T\), pero no dónde habría fallado después.
+
+### Kaplan–Meier
+
+En cada distancia de fallo \(d_k\), con \(n_k\) ramas en riesgo y \(f_k\) fallos:
+
+\[
+\widehat S(d)=\prod_{d_k\le d}\left(1-\frac{f_k}{n_k}\right).
+\]
+
+\(\widehat S(d)\) es la probabilidad estimada de que una rama conserve continuidad más allá de \(d\).
+
+La incertidumbre utiliza Greenwood:
+
+\[
+\widehat{\operatorname{Var}}\{\log[-\log \widehat S(d)]\}
+=\frac{1}{[\log \widehat S(d)]^2}
+\sum_{d_k\le d}\frac{f_k}{n_k(n_k-f_k)}.
+\]
+
+### d50 y d10
+
+\[
+d_{50}=\inf\{d:\widehat S(d)\le0.50\},
+\qquad
+d_{10}=\inf\{d:\widehat S(d)\le0.10\}.
+\]
+
+Interpretación: en \(d_{50}\), la mitad de las ramas comparables conserva continuidad; en \(d_{10}\), solo 10 %.
+
+### Ejemplo numérico
+
+Suponga diez ramas al inicio. A 50 m fallan dos:
+
+\[
+\widehat S(50)=1\left(1-\frac{2}{10}\right)=0.80.
+\]
+
+A 100 m quedan ocho en riesgo y fallan tres:
+
+\[
+\widehat S(100)=0.80\left(1-\frac{3}{8}\right)=0.50.
+\]
+
+Entonces \(d_{50}=100\) m.
+
+### Bootstrap bloqueado por día
+
+Los eventos del mismo día comparten ambiente y esfuerzo. La V13 remuestrea días completos, recalcula Kaplan–Meier y obtiene intervalos para \(d_{50}\) y \(d_{10}\). No se remuestrean ramas como si fueran independientes.
+
+### Qué significa y qué no
+
+Es **alcance operacional de codetección continua**. Incluye propagación, geometría, sensibilidad del sensor, ambiente, clasificador, umbral y tolerancia. No es una distancia universal del canto ni distancia exacta ave–sensor.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: hazard -->
+## Hazard espacial: riesgo del primer fallo
+
+### Pregunta científica
+
+Dado que una rama llegó detectable hasta cierta distancia, ¿qué riesgo tiene de perder continuidad en el siguiente tramo?
+
+### Definición
+
+En una banda \((d,d+\Delta d]\):
+
+\[
+h(d)=P\{d<T\le d+\Delta d,\,\Delta=1\mid T>d\}.
+\]
+
+La estimación empírica es
+
+\[
+\widehat h_k=\frac{f_k}{n_k},
+\]
+
+donde \(f_k\) es el número de primeros fallos dentro de la banda y \(n_k\) las ramas todavía en riesgo al comenzar la banda.
+
+### Diferencia con el fallo acumulado
+
+- \(1-S(d)\): probabilidad acumulada de haber fallado antes de \(d\).
+- \(h(d)\): riesgo local de fallar ahora, condicionado a haber llegado.
+
+No son la misma cantidad.
+
+### Ejemplo
+
+Si 40 ramas llegan a 100 m y 12 fallan entre 100 y 125 m:
+
+\[
+\widehat h=\frac{12}{40}=0.30.
+\]
+
+Eso no significa que 30 % de todas las ramas originales fallaron allí; significa 30 % de las que sobrevivían al inicio de esa banda.
+
+### Modelos censurados
+
+La V13 compara Weibull, lognormal y log-logístico mediante la verosimilitud
+
+\[
+L(\theta)=\prod_i f(T_i\mid\theta)^{\Delta_i}
+S(T_i\mid\theta)^{1-\Delta_i}.
+\]
+
+Para Weibull:
+
+\[
+S(d)=\exp\left[-\left(\frac d\lambda\right)^k\right].
+\]
+
+- \(k=1\): hazard constante por metro.
+- \(k>1\): riesgo creciente con la distancia.
+- \(k<1\): gran pérdida inicial y supervivencia posterior de ramas especialmente fuertes.
+
+AICc, BIC y pesos de Akaike muestran cuánto depende el resultado de la familia paramétrica.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: codeteccion_distancia -->
+## Probabilidad de codetección según separación entre grabadoras
+
+### Pregunta científica
+
+Dado que el ancla registró el evento y otro sensor estaba activo dentro de una rama elegible, ¿cómo cambia la probabilidad de que ese sensor también registre al aumentar su separación del ancla?
+
+### Oportunidades y resultados
+
+\[
+Y_{ej}=\begin{cases}
+1,&\text{sensor }j\text{ detectó},\\
+0,&\text{sensor }j\text{ estaba activo y fue primer fallo}.
+\end{cases}
+\]
+
+La distancia usada es \(h_{aj}=\|x_a-x_j\|\), mientras que supervivencia usa distancia acumulada de la rama. Ambas se reportan por separado.
+
+### Curva empírica
+
+En una banda de distancia con \(y_k\) codetecciones entre \(n_k\) oportunidades:
+
+\[
+\widehat c_k=\frac{y_k}{n_k}.
+\]
+
+Los intervalos usan una distribución beta de Jeffreys:
+
+\[
+c_k\mid y_k,n_k\sim
+\operatorname{Beta}\left(y_k+\tfrac12,n_k-y_k+\tfrac12\right).
+\]
+
+### Modelo monotónico
+
+\[
+Y_{ej}\sim\operatorname{Bernoulli}(c_{ej}),
+\]
+
+\[
+\operatorname{logit}(c_{ej})=\beta_0-\gamma\frac{h_{aj}}{100},
+\qquad \gamma>0.
+\]
+
+La restricción \(\gamma>0\) obliga a que la codetección no aumente sistemáticamente con la distancia.
+
+### h50 y h10
+
+Para una probabilidad objetivo \(p\):
+
+\[
+h_p=100\frac{\beta_0-\operatorname{logit}(p)}{\gamma}.
+\]
+
+Se reportan \(h_{50}\) y \(h_{10}\) solo si quedan dentro de un rango interpretable y la respuesta contiene éxitos y fracasos suficientes.
+
+### Ejemplo
+
+Si \(\beta_0=2.0\) y \(\gamma=1.5\):
+
+\[
+h_{50}=100\frac{2.0-0}{1.5}=133.3\,\mathrm m.
+\]
+
+### Precaución
+
+Una separación de 180 m entre grabadoras no implica que el ave estuviera a 180 m de alguna de ellas. La fuente puede estar entre ambas o fuera del segmento. Esta curva es operacional entre sensores.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: confianza_distancia -->
+## Confianza del clasificador y separación respecto del ancla
+
+### Pregunta científica
+
+Entre las detecciones que sí superaron el umbral, ¿la confianza del clasificador cambia conforme aumenta la separación respecto del sensor ancla?
+
+### Modelo en dos partes
+
+La primera parte ya está en codetección:
+
+\[
+P(Y_{ej}=1\mid h_{aj}).
+\]
+
+La segunda analiza la confianza condicionada a detectar:
+
+\[
+q_{ej}\mid Y_{ej}=1.
+\]
+
+Esto evita confundir la caída de detectabilidad con el comportamiento de los scores supervivientes.
+
+### Confianza absoluta
+
+Como \(0<q<1\), se transforma:
+
+\[
+\operatorname{logit}(q)=\log\frac{q}{1-q}.
+\]
+
+El modelo descriptivo es
+
+\[
+\operatorname{logit}(q_{ej})
+=\gamma_0+\gamma_1\frac{h_{aj}}{100}+u_e+\varepsilon_{ej}.
+\]
+
+La incertidumbre es robusta y agrupada por evento, porque varias grabadoras comparten la misma vocalización.
+
+### Cambio relativo al ancla
+
+\[
+\Delta_{ej}=
+\operatorname{logit}(q_{ej})-
+\operatorname{logit}(q_{ea}).
+\]
+
+- \(\Delta=0\): confianza igual a la del ancla.
+- \(\Delta<0\): menor confianza.
+- \(\Delta>0\): mayor confianza.
+
+### Ejemplo
+
+Si \(q_a=0.30\) y \(q_j=0.10\):
+
+\[
+\Delta=
+\log\frac{0.10}{0.90}-
+\log\frac{0.30}{0.70}
+\approx-1.35.
+\]
+
+### Interpretación crítica
+
+El ancla es el sensor que inició el evento bajo la regla \(q\ge0.17\), no necesariamente el más cercano al ave. El score mide semejanza clasificatoria, no intensidad acústica. Una pendiente negativa puede ser compatible con degradación por distancia, pero también con ruido, orientación, relieve, diferencias entre sensores o sesgo de selección.
+
+Por eso el dashboard presenta simultáneamente:
+
+- probabilidad de detectar, incluyendo ceros;
+- confianza absoluta entre positivos;
+- cambio relativo al ancla;
+- Spearman y pendiente robusta por 100 m.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: sensibilidad_multicorona -->
+## Sensibilidad conjunta: tolerancia temporal × extensión espacial
+
+### Pregunta científica
+
+¿Las conclusiones de alcance y localización son estables al cambiar la ventana temporal y al pasar de una corona a multicorona continua?
+
+### Matriz de escenarios
+
+\[
+W\in\{1,5,10,15,30,45,60\}\,\mathrm s,
+\]
+
+\[
+M\in\{\text{una corona},\text{multicorona continua}\}.
+\]
+
+Para cada par \((W,M)\) se recalculan desde cero:
+
+- eventos anclados;
+- miembros y primeros fallos;
+- superficies 50/95 %;
+- ramas y censuras;
+- \(d_{50}\), \(d_{10}\);
+- curva de codetección;
+- confianza–distancia.
+
+### Lectura esperada
+
+Una ventana más amplia puede aumentar codetecciones aparentes. Si al aumentar \(W\):
+
+- el alcance crece de manera abrupta;
+- desaparece la caída de codetección;
+- se incorporan muchas detecciones exteriores después de vacíos;
+- las superficies se expanden sin apoyo geométrico coherente;
+
+entonces existe riesgo de fusionar vocalizaciones distintas.
+
+### Escenario principal
+
+La V13 conserva \(W=5\) s y multicorona continua como escenario principal, pero no oculta los demás. El video, explorador de alcance y archivos CSV utilizan los mismos escenarios.
+
+### Criterio de confianza
+
+No se elige el escenario porque produzca la región más pequeña o más territorios. Se busca estabilidad, coherencia temporal, continuidad sin saltos, suficiente número en riesgo y una relación distancia–codetección interpretable.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: utilizacion -->
+## Utilización acústica del espacio
+
+### Pregunta científica
+
+¿Qué sectores fueron utilizados acústicamente con mayor recurrencia durante la campaña?
+
+### Acumulación
+
+Cada evento aporta su superficie \(\pi_e(x)\) con un peso de calidad \(Q_e\):
+
+\[
+U(x)=
+\frac{\sum_e Q_e\pi_e(x)}
+{\sum_e Q_e}.
+\]
+
+El peso \(Q_e\) combina:
+
+- ajuste temporal al ancla;
+- número de sensores positivos inmediatos;
+- geometría;
+- soporte de confianza relativo.
+
+### Resultado conservador
+
+\[
+U_C(x)
+\]
+
+incluye únicamente eventos con al menos dos sensores positivos inmediatamente vecinos.
+
+### Resultado ampliado
+
+\[
+U_A(x)
+\]
+
+incluye además eventos solitarios, con un peso reducido por su menor resolución.
+
+### Regiones acumuladas
+
+Se calculan las regiones de masa 50 % y 95 % de \(U_C\) y \(U_A\), no mediante un umbral de intensidad fijo.
+
+### Bootstrap por día
+
+Para evaluar estabilidad, se remuestrean días completos. Para cada réplica \(b\) se obtiene
+
+\[
+U^{(b)}(x)
+\]
+
+y las áreas \(A_{50}^{(b)}\) y \(A_{95}^{(b)}\). Los percentiles de estas áreas expresan sensibilidad al conjunto de días observados.
+
+### Interpretación
+
+El resultado se denomina **distribución de utilización acústica de la campaña**. No se interpreta automáticamente como área de hogar de un individuo.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: territorios -->
+
+## Mezcla bayesiana espacio-temporal de territorios acústicos
+
+### Pregunta científica
+
+¿Cuántos territorios acústicos son necesarios para explicar conjuntamente la ubicación probabilística y la fecha de los eventos, y con qué incertidumbre se asigna cada evento a cada territorio?
+
+### Datos utilizados
+
+Se usan los eventos acústicos consolidados del escenario temporal principal. Cada evento aporta:
+
+- su superficie espacial normalizada \(\pi_e(x)\);
+- su fecha \(t_e\), expresada en días desde el primer evento;
+- su calidad espacial y temporal;
+- el número de sensores inmediatos que lo respaldan.
+
+El análisis principal utiliza eventos multi-sensor continuos cuando existen suficientes. Los eventos solitarios entran únicamente en el escenario ampliado.
+
+### Unidad de análisis
+
+La unidad es un **evento acústico consolidado**, no una detección individual ni una grabadora.
+
+### Notación
+
+| Símbolo | Significado | Unidad |
+|---|---|---|
+| \(e\) | índice del evento | — |
+| \(x_e\) | posición verdadera no observada del evento | m UTM |
+| \(\pi_e(x)\) | superficie espacial probable del evento | masa relativa |
+| \(t_e\) | día de campaña del evento | días |
+| \(z_e\) | territorio latente del evento | categoría |
+| \(K_{\max}\) | máximo de componentes permitido | territorios |
+| \(K_{\mathrm{ef}}\) | componentes con peso y tamaño suficientes | territorios |
+| \(\omega_k\) | peso del territorio \(k\) | proporción |
+| \(\mu_k\) | centro espacio-temporal del territorio \(k\) | escala robusta |
+| \(\Sigma_k\) | covarianza espacio-temporal del territorio \(k\) | escala robusta² |
+| \(C_{ef}\) | probabilidad de que dos eventos queden juntos | 0–1 |
+
+### Modelo principal
+
+La V13 usa una mezcla gaussiana bayesiana sobredimensionada. Se permite un número máximo \(K_{\max}\), pero un prior de proceso de Dirichlet contrae hacia peso casi nulo los componentes que no reciben respaldo suficiente.
+
+\[
+\boldsymbol\omega \sim \operatorname{StickBreaking}(\alpha)
+\]
+
+\[
+z_e \mid \boldsymbol\omega
+\sim \operatorname{Categorical}(\boldsymbol\omega)
+\]
+
+\[
+\mathbf y_e \mid z_e=k
+\sim \mathcal N(\boldsymbol\mu_k,\boldsymbol\Sigma_k),
+\qquad
+\mathbf y_e=
+\begin{bmatrix}
+\tilde x_e\\
+\tilde y_e\\
+\tilde t_e
+\end{bmatrix}
+\]
+
+Las coordenadas y la fecha se centran y escalan mediante cuantiles robustos. La fecha entra realmente como tercera dimensión, pero no se suman metros y días sin transformación.
+
+### Incorporación de la incertidumbre espacial
+
+En cada remuestreo se sortea una posición desde la superficie del evento:
+
+\[
+x_e^{(b)}\sim\pi_e(x)
+\]
+
+Así, una región amplia produce mayor variabilidad de asignación que una localización compacta. El modelo no reduce siempre la incertidumbre a un único centroide.
+
+### Selección del modelo
+
+La selección no se hace moviendo controles hasta obtener una figura agradable. Se comparan configuraciones de:
+
+- número máximo de componentes;
+- intensidad del prior de concentración;
+- precisión previa de los centros;
+- estructura de covarianza;
+- peso relativo de la dimensión temporal.
+
+La validación predictiva se bloquea por día. El modelo se ajusta con algunos días y se evalúa mediante log-verosimilitud predictiva en días no utilizados. Esto valida la densidad, no etiquetas inexistentes.
+
+### Distribución posterior del número de territorios
+
+Para cada remuestreo se registra el número de componentes efectivos:
+
+\[
+K_{\mathrm{ef}}^{(b)}
+=
+\#\left\{
+k:
+\omega_k\geq\tau_\omega,
+\ n_k\geq n_{\min}
+\right\}
+\]
+
+La estimación principal es la distribución empírica posterior:
+
+\[
+\widehat P(K=k\mid\text{datos})
+=
+\frac{1}{B}
+\sum_{b=1}^{B}
+\mathbf 1\!
+\left[K_{\mathrm{ef}}^{(b)}=k\right]
+\]
+
+La V13 no presenta un número único sin su probabilidad. Una conclusión formal debe tener la forma:
+
+> El número modal fue \(k\), con probabilidad posterior aproximada \(p\); otros valores conservaron la probabilidad restante.
+
+### Matriz de consenso
+
+Para cada par de eventos:
+
+\[
+C_{ef}
+=
+\frac{
+\sum_b
+\mathbf 1[z_e^{(b)}=z_f^{(b)}]
+}{
+\sum_b
+\mathbf 1[e,f\text{ fueron evaluables en }b]
+}
+\]
+
+Los territorios finales se obtienen de bloques de alta coasignación. La pertenencia de un evento es el consenso medio con los demás eventos de su bloque.
+
+### Superficie territorial
+
+Para el territorio \(k\), las superficies eventuales se acumulan:
+
+\[
+U_k(x)
+=
+\frac{
+\sum_{e:z_e=k}
+Q_e\,\pi_e(x)
+}{
+\sum_{e:z_e=k}Q_e
+}
+\]
+
+Se presentan únicamente sus regiones acumuladas 50 % y 95 %. Los polígonos individuales de cada evento permanecen como capa opcional y no se confunden con territorios.
+
+### Persistencia territorial
+
+Un territorio se considera persistente cuando satisface simultáneamente:
+
+1. mínimo de días independientes;
+2. pertenencia media suficiente;
+3. consenso interno mínimo;
+4. probabilidad posterior suficiente para el número modal de territorios;
+5. representación en más de una estación ancla cuando los datos lo permiten.
+
+### Papel de HDBSCAN
+
+HDBSCAN permanece como auditoría secundaria. Se compara su partición con la mezcla bayesiana mediante el índice Rand ajustado. No determina el número principal de territorios ni se optimiza visualmente con sliders.
+
+### Ejemplo numérico
+
+Supóngase que 200 remuestreos producen:
+
+\[
+P(K=2)=0.64,
+\qquad
+P(K=3)=0.29,
+\qquad
+P(K=4)=0.07.
+\]
+
+La lectura correcta es que dos territorios tienen el mayor respaldo, pero tres siguen siendo una alternativa relevante. No sería correcto afirmar que existen exactamente dos sin mencionar esa incertidumbre.
+
+### Supuestos
+
+- los eventos consolidados representan cantos distintos;
+- las superficies \(\pi_e(x)\) resumen razonablemente la incertidumbre espacial;
+- la estructura espacio-temporal de cada territorio puede aproximarse localmente mediante una distribución elíptica;
+- el remuestreo por día captura una parte importante de la dependencia temporal;
+- las grabadoras y el clasificador no generan sesgos espaciales extremos no modelados.
+
+### Fallos posibles
+
+- territorios no gaussianos o con formas muy irregulares;
+- pocos días o pocos eventos por territorio;
+- desplazamiento real del territorio durante la campaña;
+- superficies eventuales demasiado amplias;
+- componentes que representan fases temporales de un mismo territorio;
+- estructura impuesta por la disposición de las grabadoras.
+
+### Sensibilidad obligatoria
+
+Se debe repetir:
+
+- solo con eventos multi-sensor;
+- incluyendo eventos solitarios;
+- con distintos priors de concentración;
+- con distintos pesos temporales;
+- excluyendo una estación cada vez;
+- remuestreando días y posiciones.
+
+### Visual correspondiente
+
+- mapa de territorios bayesianos con ráster, 50 % y 95 %;
+- distribución posterior de \(K\);
+- tabla de pertenencia y estabilidad por territorio;
+- matriz de consenso descargable;
+- HDBSCAN como tabla de auditoría secundaria.
+
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: concurrencia -->
+## Concurrencia y mínimo de fuentes acústicas
+
+### Pregunta científica
+
+¿Cuándo dos eventos locales son incompatibles con una única fuente móvil y, por tanto, exigen al menos dos fuentes acústicas?
+
+### Eventos concurrentes
+
+Dos eventos \(e\) y \(f\) son concurrentes cuando sus intervalos se solapan o su separación es pequeña:
+
+\[
+\Delta t_{ef}=
+\max(0,a_e-b_f,a_f-b_e).
+\]
+
+Además, sus anclas no deben ser vecinas inmediatas dentro del mismo evento local.
+
+### Distancia entre regiones
+
+Sea \(R_{e,95}\) la región 95 % del evento. La distancia mínima es
+
+\[
+D_{ef}=
+\min_{x\in R_{e,95},\,y\in R_{f,95}}d(x,y).
+\]
+
+Una sola fuente con velocidad máxima \(V_{\max}\) es incompatible cuando
+
+\[
+D_{ef}>
+V_{\max}\Delta t_{ef}+B,
+\]
+
+donde \(B\) es un margen espacial de incertidumbre.
+
+### Grafo de incompatibilidad
+
+Cada evento es un nodo. Se coloca una arista cuando dos eventos son incompatibles con una sola fuente. Si \(G\) es ese grafo:
+
+\[
+\omega(G)\le K_{\min}\le\chi(G),
+\]
+
+donde:
+
+- \(\omega(G)\): tamaño de una clique de eventos mutuamente incompatibles;
+- \(\chi(G)\): número cromático;
+- \(K_{\min}\): mínimo de fuentes requerido por los datos.
+
+La V13 reporta una cota inferior por clique y una cota superior mediante coloreo greedy.
+
+### Interpretación
+
+Una detección simultánea distante y no contigua no se fusiona. Puede convertirse en evidencia de dos fuentes concurrentes, especialmente si las regiones 95 % son disjuntas.
+
+### Límite
+
+La inferencia depende de \(V_{\max}\), del margen espacial y de la sincronización. Se presenta como sensibilidad, no como conteo exacto de individuos.
+
+
+### Visualización de la evidencia de múltiples fuentes
+
+La V13 no resume la cota en una tarjeta vacía. Para cada par de eventos representa en el eje X el intervalo temporal \(\Delta t\) y en el eje Y la distancia mínima entre sus regiones 95 %:
+
+\[
+D_{ef}=\min_{x\in R_e^{95},\,y\in R_f^{95}} d(x,y).
+\]
+
+La frontera de una sola fuente es
+
+\[
+D_{\mathrm{permitido}}=v_{\max}\Delta t+u.
+\]
+
+Los puntos situados por encima de la frontera son incompatibles con una sola fuente bajo ese escenario. Así se observa qué pares concretos sostienen la cota y no solamente el número final.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: intervalos -->
+
+## Procesos estocásticos del tiempo entre eventos
+
+### Pregunta científica
+
+¿Los eventos aparecen como un proceso aproximadamente aleatorio, en ráfagas, con regularidad o con autoexcitación temporal?
+
+### Datos utilizados
+
+Tiempos absolutos de los eventos acústicos consolidados. El análisis se realiza para la campaña completa y por territorio candidato.
+
+### Unidad de análisis
+
+El intervalo entre dos eventos consecutivos dentro del mismo ámbito:
+
+\[
+\Delta t_i=t_i-t_{i-1}.
+\]
+
+### Proceso de Poisson homogéneo
+
+La hipótesis basal supone una tasa constante \(\lambda\):
+
+\[
+N(t)\sim\operatorname{Poisson}(\lambda t),
+\qquad
+\Delta t\sim\operatorname{Exponencial}(\lambda).
+\]
+
+### Procesos de renovación
+
+Se comparan distribuciones Exponencial, Gamma, Weibull y Lognormal. En particular, para Weibull:
+
+\[
+f(t)=
+\frac{k}{\lambda}
+\left(\frac{t}{\lambda}\right)^{k-1}
+\exp\left[-\left(\frac{t}{\lambda}\right)^k\right].
+\]
+
+Interpretación del parámetro de forma:
+
+- \(k<1\): agrupamiento o ráfagas;
+- \(k\approx1\): comportamiento cercano a Poisson;
+- \(k>1\): mayor regularidad temporal.
+
+### Comparación de modelos
+
+Para cada modelo:
+
+\[
+\operatorname{AICc}
+=
+2p-2\ell
++
+\frac{2p(p+1)}{n-p-1},
+\]
+
+\[
+\operatorname{BIC}
+=p\log n-2\ell.
+\]
+
+Los pesos de Akaike son:
+
+\[
+w_m=
+\frac{\exp(-\Delta_m/2)}
+{\sum_r\exp(-\Delta_r/2)}.
+\]
+
+### Poisson no homogéneo
+
+La tasa se permite variar con hora y día de campaña:
+
+\[
+Y_b\sim\operatorname{Poisson}(\mu_b),
+\]
+
+\[
+\log\mu_b
+=
+\log E_b
++
+\beta_0
++
+\sum_{h=1}^{2}
+\left[
+a_h\sin(2\pi h\,H_b/24)
++b_h\cos(2\pi h\,H_b/24)
+\right]
++c_1D_b+c_2D_b^2.
+\]
+
+Aquí \(E_b\) es el esfuerzo en sensor-horas y entra como offset.
+
+### Hawkes exploratorio
+
+Para evaluar posible autoexcitación:
+
+\[
+\lambda(t)=
+\mu+
+\sum_{t_i<t}
+\alpha\beta
+\exp[-\beta(t-t_i)],
+\qquad 0<\alpha<1.
+\]
+
+\(\alpha\) es la proporción esperada de eventos desencadenados. Este modelo es exploratorio y no se interpreta como respuesta biológica sin revisar los audios.
+
+### Visual correspondiente
+
+La figura muestra supervivencia empírica y curvas ajustadas. Un selector cambia entre segundos, minutos, horas y días, mientras el hover conserva siempre el formato exacto:
+
+`días · HH:MM:SS.sss`.
+
+### Limitaciones
+
+- las pausas de grabación pueden censurar intervalos;
+- mezclar territorios diferentes altera la distribución;
+- la dependencia diaria reduce el tamaño efectivo de muestra;
+- Hawkes requiere más eventos que los modelos de renovación;
+- una buena distribución estadística no prueba un mecanismo conductual.
+
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: protocolos -->
+## Optimización del protocolo de grabación
+
+### Pregunta científica
+
+¿Qué ciclo encendido/apagado conserva mejor la detectabilidad, la localización y los territorios con menor almacenamiento?
+
+### Protocolos
+
+Un protocolo \(p=(u,v)\) graba \(u\) minutos y descansa \(v\) minutos. Su fracción nominal de almacenamiento es
+
+\[
+C_p=\frac{u}{u+v}.
+\]
+
+Se evalúan, entre otros:
+
+\[
+59/1,\quad 30/30,\quad 15/15,\quad 10/20,\quad 5/10,\quad 2/13,\quad 1/14.
+\]
+
+### Todas las fases
+
+Para evitar favorecer arbitrariamente un inicio, se prueban todas las fases del ciclo:
+
+\[
+\phi\in\{0,\ldots,u+v-1\}.
+\]
+
+### Métricas
+
+Para cada protocolo y fase se calcula:
+
+\[
+R_{\mathrm{evento}}
+=
+\frac{\text{eventos capturados}}
+{\text{eventos observados}},
+\]
+
+\[
+R_{\mathrm{localizable}}
+=
+\frac{\text{eventos multi-sensor capturados}}
+{\text{eventos multi-sensor observados}},
+\]
+
+\[
+R_{\mathrm{territorio}}
+=
+\frac{\text{territorios representados}}
+{\text{territorios candidatos}},
+\]
+
+y el solapamiento de utilización:
+
+\[
+O_U=
+\sum_x\min\{U_{\mathrm{completo}}(x),U_p(x)\}.
+\]
+
+También se calcula eventos localizables por unidad de almacenamiento.
+
+### Sincronización
+
+Para triangulación y co-detección, todos los sensores deben compartir la misma fase. Un protocolo escalonado puede aumentar cobertura temporal global, pero destruye la simultaneidad espacial y se analiza por separado.
+
+### Frontera de Pareto
+
+Un protocolo es dominado si otro usa igual o menos almacenamiento y logra igual o mayor recuperación en todas las métricas principales, con mejora estricta en al menos una.
+
+La recomendación principal se elige entre protocolos no dominados, no mediante un único puntaje oculto.
+
+### Interpretación
+
+La grabación continua maximiza detección para el mismo periodo calendario. La optimización busca el mejor compromiso cuando almacenamiento, batería o duración total de campaña son limitantes.
+<!-- FIN BLOQUE -->
+
+<!-- BLOQUE: dashboard -->
+
+## Contrato visual y arquitectura HTML modular
+
+### Objetivo
+
+Cada módulo debe caber en el alto visible y cada mapa debe poder abrirse de manera independiente sin perder sus rásteres.
+
+### Arquitectura
+
+El dashboard principal no contiene todos los datos cartográficos. Organiza componentes mediante `iframe`:
+
+```text
+09_dashboard/
+├── index.html
+├── mapas/
+│   ├── mapa_general_embebido_v13.html
+│   ├── mapa_territorios_bayesianos_embebido_v13.html
+│   ├── explorador_eventos_embebido_v13.html
+│   ├── eventos_v13/
+│   │   ├── evento_0001.html
+│   │   └── ...
+│   ├── mapa_temporal_embebido_v13.html
+│   └── temporal_v13/
+│       ├── tolerancia_01s.html
+│       └── ...
+└── graficos/
+```
+
+### Rásteres embebidos por mapa
+
+Cada HTML cartográfico convierte sus imágenes en URI de datos:
+
+```text
+data:image/png;base64,...
+```
+
+El ráster conserva la resolución completa de la grilla calculada. No se incrusta todo el proyecto en un único HTML: cada mapa contiene solamente los rásteres que necesita.
+
+### Ventajas
+
+- el mapa no depende de rutas relativas a PNG externos;
+- puede moverse o publicarse sin romper la superficie;
+- el dashboard sigue siendo modular;
+- un evento individual carga un solo ráster de alta resolución;
+- el mapa territorial carga únicamente los rásteres territoriales acumulados;
+- los GeoTIFF, matrices y PNG científicos originales permanecen aparte.
+
+### Dimensiones
+
+Para cada módulo:
+
+\[
+H_{\mathrm{visual}}
+=
+H_{\mathrm{viewport}}
+-H_{\mathrm{encabezado}}
+-H_{\mathrm{lectura}}
+-H_{\mathrm{márgenes}}.
+\]
+
+No se utilizan botones de pantalla completa ni alturas máximas fijas que reduzcan innecesariamente el mapa.
+
+### Simbología obligatoria
+
+- ancla robusta: naranja;
+- apoyo \(\geq0.01\): amarillo;
+- sensor activo sin detección: gris;
+- región 50 %: línea sólida más intensa;
+- región 95 %: línea exterior;
+- cada territorio: un color distinto presente realmente en el mapa.
+
+### Controles cartográficos
+
+Todos los mapas incluyen por defecto:
+
+- Esri World Imagery;
+- carreteras;
+- división política y lugares;
+- ríos e hidrografía;
+- curvas de nivel.
+
+### Fallos posibles
+
+- archivos HTML muy grandes cuando una tolerancia contiene numerosos rásteres;
+- límites de tamaño de GitHub o del navegador;
+- consumo elevado de memoria si se abren muchos mapas simultáneamente;
+- necesidad de servir el directorio mediante GitHub Pages o un servidor HTTP.
+
+### Controles sincronizados de la V13
+
+El explorador de eventos compara una corona y multicorona a la tolerancia principal. El video y el módulo de alcance comparten las siete tolerancias y los dos modos espaciales. Cambiar un selector no altera el zoom del mapa ni oculta el escenario utilizado.
+
+Cada mapa individual es un HTML autocontenido respecto de sus rásteres: la imagen de alta resolución se guarda como `data:image/png;base64,...` dentro del HTML del mapa. El dashboard general permanece modular y carga cada mapa por `iframe`; no se convierte en un único archivo gigantesco.
+
+<!-- FIN BLOQUE -->
+
+
+<!-- BLOQUE: comparacion_interanual -->
+### 18. Matemática del análisis comparativo interanual (Monitoreo 2025 vs. Nuevo Monitoreo 2026)
+
+#### 18.1 Equivalencia espacial por coordenadas entre campañas
+
+Sean $\mathcal{S}_{2025} = \{s_1^{(25)}, \dots, s_{36}^{(25)}\}$ los puntos del monitoreo 2025 (`P01220`–`P01255`) y $\mathcal{S}_{2026} = \{s_1^{(26)}, \dots, s_{132}^{(26)}\}$ los puntos del nuevo monitoreo (`P01281`–`P01412`), proyectados en coordenadas métricas UTM 17S $\mathbf{u}(s) = (x(s), y(s)) \in \mathbb{R}^2$. Para cada punto histórico $s_i^{(25)}$, su estación correspondiente por coincidencia de latitud y longitud en la nueva campaña es:
+
+$$
+\pi(s_i^{(25)}) = \arg\min_{s_j^{(26)} \in \mathcal{S}_{2026}} \|\mathbf{u}(s_i^{(25)}) - \mathbf{u}(s_j^{(26)})\|_2, \qquad d_i = \|\mathbf{u}(s_i^{(25)}) - \mathbf{u}(\pi(s_i^{(25)}))\|_2.
+$$
+
+De forma dual, toda estación $s_j^{(26)}$ con distancia al polígono 2025 $d_{\min}(s_j^{(26)}, \mathcal{S}_{2025}) \le \delta_{\text{hist}} = 300\text{ m}$ representa el re-muestreo del sector histórico 2025 (tanto frente a su punto más cercano $s_{i^*(j)}^{(25)}$ como frente a la celda local de Voronoi $\mathcal{V}_j^{(25)} = \{s_i^{(25)} : \pi(s_i^{(25)}) = s_j^{(26)} \lor \|\mathbf{u}(s_i^{(25)}) - \mathbf{u}(s_j^{(26)})\|_2 \le 150\text{ m}\}$), mientras que toda estación con $d_{\min}(s_j^{(26)}, \mathcal{S}_{2025}) > 300\text{ m}$ evalúa **zonas nuevas de expansión**.
+
+#### 18.2 Tasas corregidas por esfuerzo y prueba exacta condicional de Poisson
+
+Dado que el esfuerzo de grabación $E_{s,t}$ (en horas-sensor) difiere entre 2025 y 2026, el conteo de detecciones ancla ($\ge 0.17$) o eventos consolidados $N_{s,t}$ se modela como un proceso de Poisson con exposición $E_{s,t}$:
+
+$$
+N_{s,t} \sim \text{Poisson}(\lambda_{s,t} E_{s,t}), \qquad \hat{\lambda}_{s,t}^{(100\text{h})} = 100 \cdot \frac{N_{s,t}}{E_{s,t}}.
+$$
+
+El cambio absoluto de intensidad es $\Delta\hat{\lambda}_s = \hat{\lambda}_{s,2026}^{(100\text{h})} - \hat{\lambda}_{s,2025}^{(100\text{h})}$ y la razón de tasas de incidencia estabilizada (Haldane–Anscombe) es:
+
+$$
+\widehat{\text{IRR}}_s = \frac{(N_{s,2026} + 0.5) / E_{s,2026}}{(N_{s,2025} + 0.5) / E_{s,2025}}.
+$$
+
+Bajo la hipótesis nula de intensidad constante $H_0: \lambda_{s,2025} = \lambda_{s,2026}$, la distribución condicional de $N_{s,2026}$ dado el total $m = N_{s,2025} + N_{s,2026}$ es exactamente binomial:
+
+$$
+N_{s,2026} \mid (N_{s,2025} + N_{s,2026} = m) \sim \text{Binomial}\!\left(m,\; p_0 = \frac{E_{s,2026}}{E_{s,2025} + E_{s,2026}}\right),
+$$
+
+de donde se obtiene el $p$-valor exacto bilateral para clasificar si un sitio con persistencia experimentó intensificación ($\Delta\hat{\lambda}_s > 0, p < 0.05$), estabilidad o disminución ($\Delta\hat{\lambda}_s < 0, p < 0.05$).
+
+#### 18.3 Parámetros de transición ecológica de estados ($z_{2025} \to z_{2026}$)
+
+Sea $z_{s,t} = \mathbb{I}(N_{s,t}^{\text{ancla}} > 0) \in \{0, 1\}$ el indicador de presencia de anclas robustas en el sitio $s$ durante la campaña $t$. Sobre los puntos con esfuerzo efectivo en ambas campañas se estiman los cuatro regímenes ecológicos y las probabilidades de transición de primer orden:
+
+- **Persistencia ecológica ($1 \to 1$):** $\hat{\phi} = P(z_{s,2026} = 1 \mid z_{s,2025} = 1) = \frac{n_{11}}{n_{11} + n_{10}}$.
+- **Disminución / extinción local aparente ($1 \to 0$):** $\hat{\epsilon} = 1 - \hat{\phi} = P(z_{s,2026} = 0 \mid z_{s,2025} = 1) = \frac{n_{10}}{n_{11} + n_{10}}$.
+- **Nueva aparición / colonización local ($0 \to 1$):** $\hat{\gamma} = P(z_{s,2026} = 1 \mid z_{s,2025} = 0) = \frac{n_{01}}{n_{01} + n_{00}}$.
+- **Ausencia persistente ($0 \to 0$):** $1 - \hat{\gamma} = P(z_{s,2026} = 0 \mid z_{s,2025} = 0) = \frac{n_{00}}{n_{01} + n_{00}}$.
+- **Descubrimiento de nuevas zonas ($d > 300\text{ m}$):** proporción del total de anclas y eventos de 2026 capturados en el dominio de expansión $\mathcal{S}_{2026}^{\text{exp}} = \{s \in \mathcal{S}_{2026} : d_{\min}(s, \mathcal{S}_{2025}) > 300\text{ m}\}$.
+<!-- FIN BLOQUE -->

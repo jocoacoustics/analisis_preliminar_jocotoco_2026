@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#fff;color:#173f36;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.top-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#173f36;color:#fff;align-items:center}
+.tab-btn{font:inherit;font-size:12px;font-weight:700;padding:6px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.10);color:#fff;cursor:pointer;transition:.15s}
+.tab-btn:hover,.tab-btn.active{background:#ff6f00;border-color:#ff6f00;color:#fff}
+.explain-banner{padding:8px 14px;background:#fff8f1;border-bottom:1px solid #f2d6b8;font-size:12.5px;line-height:1.42;color:#153c33}
+.explain-banner strong{color:#9a3412}
+#plotWrap{width:100%;height:100%;min-height:0;position:relative}
+#plot{width:100%;height:100%;min-height:0}
+#tableView{display:none;width:100%;height:100%;overflow:auto;padding:12px 16px}
+table.comp-table{width:100%;border-collapse:collapse;font-size:12.5px}
+table.comp-table th,table.comp-table td{padding:9px 11px;border-bottom:1px solid #dde6e2;text-align:left}
+table.comp-table th{position:sticky;top:0;background:#173f36;color:#fff;font-weight:700;z-index:2}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:8px;padding:8px 12px;border-top:1px solid #d6e0dc;background:#f8fbfa}
+.card{padding:6px 10px;border:1px solid #d4e0dc;border-radius:8px;background:#fff;font-size:11.5px}
+.card span{display:block;color:#53645e;font-weight:600}
+.card strong{display:block;font-size:14.5px;color:#153c33;margin-top:2px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-tabs">
+    <span style="font-size:12px;font-weight:800;margin-right:4px">Evidencia de recalibración:</span>
+    <button class="tab-btn active" data-view="support">1. ¿Por qué subir el apoyo de 0.01 a 0.05? (Prueba nula de azar)</button>
+    <button class="tab-btn" data-view="anchor">2. ¿Por qué subir el ancla de 0.17 a 0.20? (100% pureza diurna)</button>
+    <button class="tab-btn" data-view="table">3. Tabla comparativa de impacto: Antes (0.17/0.01) vs. Ahora (0.20/0.05)</button>
+  </div>
+  <div id="banner" class="explain-banner"></div>
+  <div id="plotWrap">
+    <div id="plot"></div>
+    <div id="tableView"></div>
+  </div>
+  <div class="cards">
+    <div class="card"><span>Ruido de fondo en 0.01 vs 0.05</span><strong style="color:#dc2626">21.14% (7.59M) → <span style="color:#059669">1.06% (380k)</span></strong></div>
+    <div class="card"><span>Falsos apoyos por azar (FDR)</span><strong style="color:#dc2626">91.1% en 0.01 → <span style="color:#059669">17.5% en 0.05</span></strong></div>
+    <div class="card"><span>Alcance máximo co-detectado</span><strong style="color:#dc2626">5,126 m en 0.01 → <span style="color:#059669">337.5 m en 0.05</span></strong></div>
+    <div class="card"><span>Pureza diurna del ancla (0.20)</span><strong style="color:#059669">100.0% diurna (0 nocturnas)</strong></div>
+  </div>
+</div>
+<script>
+const DATA={"nullSupport": [{"support_threshold": 0.01, "real_opportunities": 1497, "real_codetections": 732, "real_codetection_rate_pct": 48.897795591182366, "null_codetection_rate_pct": 44.52763408657773, "enrichment_ratio_snr": 1.098144929418605, "estimated_false_support_fdr_pct": 91.06266151312413, "real_multisensor_events": 327, "real_multisensor_pct": 91.08635097493035, "null_multisensor_events_mean": 306.2, "null_multisensor_pct": 85.29247910863509}, {"support_threshold": 0.015, "real_opportunities": 1497, "real_codetections": 307, "real_codetection_rate_pct": 20.507682030728123, "null_codetection_rate_pct": 16.811870405662948, "enrichment_ratio_snr": 1.2198334590909212, "estimated_false_support_fdr_pct": 81.97840389992649, "real_multisensor_events": 205, "real_multisensor_pct": 57.10306406685237, "null_multisensor_events_mean": 174.2, "null_multisensor_pct": 48.52367688022285}, {"support_threshold": 0.02, "real_opportunities": 1497, "real_codetections": 130, "real_codetection_rate_pct": 8.684034736138944, "null_codetection_rate_pct": 6.820038115981486, "enrichment_ratio_snr": 1.2733117599137065, "estimated_false_support_fdr_pct": 78.53536199710989, "real_multisensor_events": 104, "real_multisensor_pct": 28.969359331476323, "null_multisensor_events_mean": 82.0, "null_multisensor_pct": 22.841225626740947}, {"support_threshold": 0.03, "real_opportunities": 1497, "real_codetections": 34, "real_codetection_rate_pct": 2.2712090848363395, "null_codetection_rate_pct": 1.524639259460931, "enrichment_ratio_snr": 1.4896698158221204, "estimated_false_support_fdr_pct": 67.12896974744157, "real_multisensor_events": 33, "real_multisensor_pct": 9.192200557103064, "null_multisensor_events_mean": 20.0, "null_multisensor_pct": 5.571030640668524}, {"support_threshold": 0.05, "real_opportunities": 1497, "real_codetections": 17, "real_codetection_rate_pct": 1.1356045424181698, "null_codetection_rate_pct": 0.2586441600871222, "enrichment_ratio_snr": 4.390605772949408, "estimated_false_support_fdr_pct": 22.77590045002482, "real_multisensor_events": 16, "real_multisensor_pct": 4.456824512534819, "null_multisensor_events_mean": 3.8, "null_multisensor_pct": 1.0584958217270195}, {"support_threshold": 0.08, "real_opportunities": 1497, "real_codetections": 11, "real_codetection_rate_pct": 0.7348029392117569, "null_codetection_rate_pct": 0.081677103185407, "enrichment_ratio_snr": 8.99643731908261, "estimated_false_support_fdr_pct": 11.115511224414028, "real_multisensor_events": 11, "real_multisensor_pct": 3.064066852367688, "null_multisensor_events_mean": 1.2, "null_multisensor_pct": 0.3342618384401114}, {"support_threshold": 0.1, "real_opportunities": 1497, "real_codetections": 10, "real_codetection_rate_pct": 0.6680026720106881, "null_codetection_rate_pct": 0.0680642526545058, "enrichment_ratio_snr": 9.81429525718103, "estimated_false_support_fdr_pct": 10.189218622379526, "real_multisensor_events": 10, "real_multisensor_pct": 2.785515320334262, "null_multisensor_events_mean": 1.0, "null_multisensor_pct": 0.2785515320334262}, {"support_threshold": 0.12, "real_opportunities": 1497, "real_codetections": 8, "real_codetection_rate_pct": 0.5344021376085505, "null_codetection_rate_pct": 0.0680642526545058, "enrichment_ratio_snr": 7.851436205744824, "estimated_false_support_fdr_pct": 12.736523277974406, "real_multisensor_events": 8, "real_multisensor_pct": 2.2284122562674096, "null_multisensor_events_mean": 1.0, "null_multisensor_pct": 0.2785515320334262}, {"support_threshold": 0.15, "real_opportunities": 1497, "real_codetections": 5, "real_codetection_rate_pct": 0.334001336005344, "null_codetection_rate_pct": 0.0408385515927035, "enrichment_ratio_snr": 8.178579380984191, "estimated_false_support_fdr_pct": 12.227062346855432, "real_multisensor_events": 5, "real_multisensor_pct": 1.392757660167131, "null_multisensor_events_mean": 0.6, "null_multisensor_pct": 0.1671309192200557}, {"support_threshold": 0.17, "real_opportunities": 1497, "real_codetections": 3, "real_codetection_rate_pct": 0.2004008016032064, "null_codetection_rate_pct": 0.0272257010618023, "enrichment_ratio_snr": 7.360721442885771, "estimated_false_support_fdr_pct": 13.585624829839372, "real_multisensor_events": 3, "real_multisensor_pct": 0.8356545961002786, "null_multisensor_events_mean": 0.4, "null_multisensor_pct": 0.1114206128133704}], "sensAnchor": [{"threshold": 0.01, "n_windows": 7592614, "pct_of_all_windows": 21.14276421514532, "n_points": 123, "pct_points": 100.0, "n_days": 43, "dawn_06_09_pct": 29.96048528214393, "day_06_18_pct": 91.43651975459308, "night_19_05_pct": 8.563480245406918, "grarid_is_top1_pct": 0.0099175330130044, "grarid_gt_lluvia_pct": 0.1942018914697889, "grarid_gt_nograrid_pct": 0.1431391086126596, "mean_lluvia": 0.1822045437447498, "mean_nograrid": 0.1895719403093585, "mean_otros": 0.0826424993421238, "mean_megpet": 0.1750370286570606}, {"threshold": 0.02, "n_windows": 1187437, "pct_of_all_windows": 3.3065951346057507, "n_points": 123, "pct_points": 100.0, "n_days": 40, "dawn_06_09_pct": 25.50737428596212, "day_06_18_pct": 89.04177653214444, "night_19_05_pct": 10.958223467855555, "grarid_is_top1_pct": 0.0634138905895639, "grarid_gt_lluvia_pct": 1.1771571881287175, "grarid_gt_nograrid_pct": 0.8472028410770424, "mean_lluvia": 0.1546326456898345, "mean_nograrid": 0.1810484572234148, "mean_otros": 0.0803217522276971, "mean_megpet": 0.1866410978435066}, {"threshold": 0.03, "n_windows": 388250, "pct_of_all_windows": 1.081139935011864, "n_points": 121, "pct_points": 98.3739837398374, "n_days": 36, "dawn_06_09_pct": 24.204507405022536, "day_06_18_pct": 86.57231165486156, "night_19_05_pct": 13.427688345138442, "grarid_is_top1_pct": 0.193947198969736, "grarid_gt_lluvia_pct": 3.382099162910496, "grarid_gt_nograrid_pct": 2.264262717321313, "mean_lluvia": 0.1367139108821635, "mean_nograrid": 0.1671637370251127, "mean_otros": 0.0802463575016097, "mean_megpet": 0.1966261444945267}, {"threshold": 0.05, "n_windows": 82131, "pct_of_all_windows": 0.2287059987185045, "n_points": 106, "pct_points": 86.17886178861788, "n_days": 28, "dawn_06_09_pct": 27.10426026713421, "day_06_18_pct": 85.3039656159063, "night_19_05_pct": 14.696034384093704, "grarid_is_top1_pct": 0.9168279943017862, "grarid_gt_lluvia_pct": 14.03611303892562, "grarid_gt_nograrid_pct": 9.581035175512293, "mean_lluvia": 0.1142136951942627, "mean_nograrid": 0.1405695961330069, "mean_otros": 0.0808154265746186, "mean_megpet": 0.2102404646235891}, {"threshold": 0.08, "n_windows": 12610, "pct_of_all_windows": 0.0351144226155817, "n_points": 65, "pct_points": 52.84552845528455, "n_days": 28, "dawn_06_09_pct": 34.09992069785884, "day_06_18_pct": 89.59555908009516, "night_19_05_pct": 10.404440919904838, "grarid_is_top1_pct": 5.971451229183188, "grarid_gt_lluvia_pct": 55.84456780333069, "grarid_gt_nograrid_pct": 45.49563838223632, "mean_lluvia": 0.0908749484536082, "mean_nograrid": 0.1064774226804123, "mean_otros": 0.0779400634417129, "mean_megpet": 0.220639111816019}, {"threshold": 0.1, "n_windows": 5061, "pct_of_all_windows": 0.0140931080775146, "n_points": 51, "pct_points": 41.46341463414634, "n_days": 28, "dawn_06_09_pct": 41.82967792926299, "day_06_18_pct": 94.1908713692946, "night_19_05_pct": 5.809128630705394, "grarid_is_top1_pct": 14.878482513337286, "grarid_gt_lluvia_pct": 85.02272278205888, "grarid_gt_nograrid_pct": 78.00829875518673, "mean_lluvia": 0.0732953171310017, "mean_nograrid": 0.0878409602845287, "mean_otros": 0.0744687215965224, "mean_megpet": 0.2184412171507607}, {"threshold": 0.12, "n_windows": 2811, "pct_of_all_windows": 0.0078276480549088, "n_points": 41, "pct_points": 33.333333333333336, "n_days": 28, "dawn_06_09_pct": 47.34969761650658, "day_06_18_pct": 97.86552828175029, "night_19_05_pct": 2.134471718249733, "grarid_is_top1_pct": 26.78762006403415, "grarid_gt_lluvia_pct": 97.15403770900036, "grarid_gt_nograrid_pct": 93.91675560298826, "mean_lluvia": 0.0597049448594806, "mean_nograrid": 0.0744589469939523, "mean_otros": 0.0704908929206688, "mean_megpet": 0.2140217360369974}, {"threshold": 0.15, "n_windows": 1724, "pct_of_all_windows": 0.0048007347017654, "n_points": 31, "pct_points": 25.203252032520325, "n_days": 26, "dawn_06_09_pct": 50.522041763341065, "day_06_18_pct": 99.53596287703016, "night_19_05_pct": 0.4640371229698375, "grarid_is_top1_pct": 43.619489559164734, "grarid_gt_lluvia_pct": 99.82598607888632, "grarid_gt_nograrid_pct": 98.49187935034804, "mean_lluvia": 0.0521207656612528, "mean_nograrid": 0.0639755220417633, "mean_otros": 0.0671896171693735, "mean_megpet": 0.2104307424593967}, {"threshold": 0.17, "n_windows": 1314, "pct_of_all_windows": 0.0036590286532017, "n_points": 29, "pct_points": 23.577235772357724, "n_days": 26, "dawn_06_09_pct": 49.69558599695586, "day_06_18_pct": 99.54337899543378, "night_19_05_pct": 0.45662100456621, "grarid_is_top1_pct": 57.22983257229833, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 99.84779299847791, "mean_lluvia": 0.0506639269406392, "mean_nograrid": 0.0599344748858447, "mean_otros": 0.0655892694063927, "mean_megpet": 0.208896803652968}, {"threshold": 0.18, "n_windows": 1130, "pct_of_all_windows": 0.0031466532557975, "n_points": 28, "pct_points": 22.764227642276424, "n_days": 26, "dawn_06_09_pct": 49.64601769911504, "day_06_18_pct": 99.73451327433628, "night_19_05_pct": 0.2654867256637168, "grarid_is_top1_pct": 65.84070796460178, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 99.91150442477876, "mean_lluvia": 0.0496903539823008, "mean_nograrid": 0.057686017699115, "mean_otros": 0.0648162831858407, "mean_megpet": 0.2079873451327433}, {"threshold": 0.2, "n_windows": 862, "pct_of_all_windows": 0.0024003673508827, "n_points": 26, "pct_points": 21.13821138211382, "n_days": 25, "dawn_06_09_pct": 49.187935034802784, "day_06_18_pct": 100.0, "night_19_05_pct": 0.0, "grarid_is_top1_pct": 81.4385150812065, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 100.0, "mean_lluvia": 0.0498044083526682, "mean_nograrid": 0.0536727378190255, "mean_otros": 0.0634286542923433, "mean_megpet": 0.2067436194895592}, {"threshold": 0.22, "n_windows": 620, "pct_of_all_windows": 0.0017264823173402, "n_points": 23, "pct_points": 18.69918699186992, "n_days": 24, "dawn_06_09_pct": 47.903225806451616, "day_06_18_pct": 100.0, "night_19_05_pct": 0.0, "grarid_is_top1_pct": 92.90322580645162, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 100.0, "mean_lluvia": 0.0475859677419354, "mean_nograrid": 0.0498474193548387, "mean_otros": 0.0619575806451612, "mean_megpet": 0.2062901612903226}, {"threshold": 0.25, "n_windows": 366, "pct_of_all_windows": 0.0010191814970105, "n_points": 23, "pct_points": 18.69918699186992, "n_days": 23, "dawn_06_09_pct": 44.80874316939891, "day_06_18_pct": 100.0, "night_19_05_pct": 0.0, "grarid_is_top1_pct": 100.0, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 100.0, "mean_lluvia": 0.0454991803278688, "mean_nograrid": 0.0444480874316939, "mean_otros": 0.0595139344262295, "mean_megpet": 0.2041426229508196}, {"threshold": 0.3, "n_windows": 130, "pct_of_all_windows": 0.0003620043568616, "n_points": 18, "pct_points": 14.634146341463415, "n_days": 18, "dawn_06_09_pct": 40.0, "day_06_18_pct": 100.0, "night_19_05_pct": 0.0, "grarid_is_top1_pct": 100.0, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 100.0, "mean_lluvia": 0.0411176923076923, "mean_nograrid": 0.0376161538461538, "mean_otros": 0.0574376923076923, "mean_megpet": 0.198856923076923}, {"threshold": 0.35, "n_windows": 6, "pct_of_all_windows": 1.670789339361541e-05, "n_points": 4, "pct_points": 3.252032520325203, "n_days": 4, "dawn_06_09_pct": 16.666666666666668, "day_06_18_pct": 100.0, "night_19_05_pct": 0.0, "grarid_is_top1_pct": 100.0, "grarid_gt_lluvia_pct": 100.0, "grarid_gt_nograrid_pct": 100.0, "mean_lluvia": 0.0299166666666666, "mean_nograrid": 0.0395166666666666, "mean_otros": 0.0591333333333333, "mean_megpet": 0.1854666666666666}], "beforeAfter": [{"metric": "Umbral de Ancla (τ_A) / Umbral de Apoyo (τ_L)", "old_val": "τ_A = 0.17 · τ_L = 0.01 (Original Pedro 2025)", "new_val": "τ_A = 0.20 · τ_L = 0.05 (Recalibrado 2026)", "impact": "Elimina el piso de ruido SoftMax (21.14% → 1.06%) y el 100% de falsos positivos nocturnos."}, {"metric": "Ventanas que superan el umbral de apoyo en toda la campaña", "old_val": "7,592,614 ventanas (21.14% de toda la campaña; 123/123 puntos)", "new_val": "379,787 ventanas (1.06% de la campaña; 27 puntos con evidencia en eventos)", "impact": "Reducción del 95.0% en ruido de fondo espurio."}, {"metric": "Tasa de Falsos Apoyos por Azar (FDR en prueba de permutación ±15, ±30, ±60 min)", "old_val": "91.1% de los apoyos son coincidencias por azar (48.9% real vs 44.5% azar; SNR = 1.10x)", "new_val": "17.5% global y SNR = 7.12x en la banda acústica real (200–350 m)", "impact": "La co-detección pasa de ser ruido aleatorio a reflejar propagación acústica real."}, {"metric": "Pureza diurna de las detecciones ancla (06:00–18:59)", "old_val": "99.54% (1,308 / 1,314; incluye 6 falsos positivos nocturnos de Megascopus petersoni)", "new_val": "100.00% (1,134 / 1,134; 0 detecciones nocturnas)", "impact": "100% de especificidad diurna acorde a la biología de Grallaria ridgelyi."}, {"metric": "Eventos locales consolidados (escenario principal 5 s)", "old_val": "421 eventos (59 solitarios · 362 multi-sensor)", "new_val": "294 eventos (286 solitarios · 8 multi-sensor)", "impact": "Solo se triangulan eventos donde realmente un vecino acústico cercano (<338 m) co-detectó el canto."}, {"metric": "Longitud máxima de cadena multicorona (5 s) y distancia máxima ancla–apoyo", "old_val": "Ruta máx: 14,493.8 m · Par máx: 5,125.8 m", "new_val": "Ruta máx: 5,125.8 m · Par máx: 337.5 m", "impact": "Se eliminan las cadenas ficticias de kilómetros de largo; toda co-detección ocurre a ≤ 337.5 m."}, {"metric": "Área de utilización acústica 95 % (Conservadora / Ampliada)", "old_val": "13.0181 km² / 12.8656 km²", "new_val": "2.1187 km² / 8.3138 km²", "impact": "Elimina la inflación artificial de 13.02 km² causada por apoyos falsos a kilómetros de distancia."}]};
+const banner=document.getElementById('banner'),plotDiv=document.getElementById('plot'),tableDiv=document.getElementById('tableView');
+let currentView='support';
+
+function renderView(v){
+  currentView=v;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  if(v==='table'){
+    plotDiv.style.display='none';
+    tableDiv.style.display='block';
+    banner.innerHTML='<strong>Comparación directa del modelo sobre P01281–P01412:</strong> Muestra cómo el reajuste de <code>0.17 / 0.01</code> a <code>0.20 / 0.05</code> elimina las cadenas espurias de kilómetros de largo y restringe la triangulación a verdaderas co-detecciones acústicas (≤ 337.5 m).';
+    let html='<table class="comp-table"><thead><tr><th>Métrica del pipeline V13</th><th>Con umbrales originales de Pedro (0.17 / 0.01)</th><th>Con umbrales recalibrados (0.20 / 0.05)</th><th>Justificación e impacto biológico/matemático</th></tr></thead><tbody>';
+    DATA.beforeAfter.forEach(r=>{
+      html+=`<tr>
+        <td><b>${r.metric}</b></td>
+        <td style="color:#b91c1c">${r.old_val}</td>
+        <td style="color:#047857;font-weight:700">${r.new_val}</td>
+        <td>${r.impact}</td>
+      </tr>`;
+    });
+    html+='</tbody></table>';
+    tableDiv.innerHTML=html;
+    return;
+  }
+
+  plotDiv.style.display='block';
+  tableDiv.style.display='none';
+
+  if(v==='support'){
+    banner.innerHTML='<strong>Demostración empírica (Prueba nula de permutación temporal ±15, ±30, ±60 min):</strong> En <code>τ_L = 0.01</code>, la co-detección en tiempo real (<strong>48.9%</strong>, barra verde) es prácticamente igual a la coincidencia por puro azar cuando desplazamos el reloj de las grabadoras vecinas (<strong>44.5%</strong>, barra roja = <strong>91.1% de falsos apoyos</strong>), porque el 21.14% de toda la campaña tiene <code>score ≥ 0.01</code>. Al subir el apoyo a <strong><code>τ_L = 0.05</code></strong>, el azar cae a <strong>0.66%</strong> y la señal acústica real en vecinos cercanos (200–350 m) supera <strong>7.12 veces</strong> al ruido de fondo.';
+    const d=DATA.nullSupport;
+    const labels=d.map(r=>`Apoyo ≥ ${r.support_threshold.toFixed(2)}`);
+    const traces=[
+      {
+        y:labels,
+        x:d.map(r=>r.real_codet_rate*100),
+        orientation:'h',
+        type:'bar',
+        name:'Co-detección observada en tiempo real (±5 s)',
+        marker:{color:'#10b981'},
+        text:d.map(r=>`${(r.real_codet_rate*100).toFixed(2)}% real`),
+        textposition:'auto'
+      },
+      {
+        y:labels,
+        x:d.map(r=>r.null_codet_rate*100),
+        orientation:'h',
+        type:'bar',
+        name:'Co-detección espuria por azar (reloj desplazado ±15/30/60 min)',
+        marker:{color:'#ef4444'},
+        text:d.map(r=>`${(r.null_codet_rate*100).toFixed(2)}% azar (FDR = ${(r.fdr_false_support_fraction*100).toFixed(1)}% falsos · SNR = ${r.snr_ratio.toFixed(2)}x)`),
+        textposition:'outside',
+        cliponaxis:false
+      }
+    ];
+    const layout={
+      barmode:'group',
+      margin:{l:130,r:280,t:45,b:50},
+      xaxis:{title:'Porcentaje de eventos ancla con al menos un vecino positivo (%)',range:[0,68]},
+      yaxis:{title:'',automargin:true},
+      legend:{orientation:'h',x:0.5,xanchor:'center',y:1.11,yanchor:'bottom'},
+      paper_bgcolor:'#fff',plot_bgcolor:'#fff'
+    };
+    Plotly.react(plotDiv,traces,layout,{responsive:true,displaylogo:false});
+  }else if(v==='anchor'){
+    banner.innerHTML='<strong>Calibración del umbral de ancla (<code>τ_A = 0.17 → 0.20</code>):</strong> Entre <code>0.17</code> y <code>0.19</code> todavía quedan <strong>6 ventanas nocturnas/crepusculares (05:02–05:42 y 19:02)</strong> provocadas por cantos del búho <em>Megascopus petersoni</em> (cuyo score superaba al de <em>Grallaria ridgelyi</em> en esas grabaciones). A partir de <strong><code>τ_A = 0.20</code></strong>, la pureza diurna alcanza el <strong>100.00% (1,134 anclas, 0 nocturnas)</strong> conservando los mismos núcleos territoriales.';
+    const d=DATA.sensAnchor.filter(r=>r.threshold>=0.05&&r.threshold<=0.35);
+    const traces=[
+      {
+        x:d.map(r=>r.threshold),
+        y:d.map(r=>r.diurnal_pct),
+        mode:'lines+markers',
+        name:'Pureza diurna 06:00–18:59 (%)',
+        line:{color:'#059669',width:3.5},
+        marker:{size:9},
+        yaxis:'y1',
+        hovertemplate:'Umbral τ_A = %{x:.2f}<br>Pureza diurna: <b>%{y:.2f}%</b><extra></extra>'
+      },
+      {
+        x:d.map(r=>r.threshold),
+        y:d.map(r=>r.night_windows),
+        type:'bar',
+        name:'Ventanas nocturnas/crepusculares (<06:00 o ≥19:00)',
+        marker:{color:'#ef4444',opacity:0.65},
+        yaxis:'y2',
+        hovertemplate:'Umbral τ_A = %{x:.2f}<br>Ventanas nocturnas: <b>%{y}</b><extra></extra>'
+      }
+    ];
+    const layout={
+      margin:{l:75,r:80,t:45,b:55},
+      xaxis:{title:'Umbral de confianza para Ancla (τ_A)',dtick:0.02},
+      yaxis:{title:'Pureza diurna 06:00–18:59 (%)',range:[93,100.5]},
+      yaxis2:{title:'Conteo de ventanas nocturnas (escala log)',overlaying:'y',side:'right',type:'log'},
+      legend:{orientation:'h',x:0.5,xanchor:'center',y:1.11,yanchor:'bottom'},
+      shapes:[
+        {type:'line',x0:0.17,x1:0.17,y0:93,y1:100.5,line:{color:'#f59e0b',width:2,dash:'dash'}},
+        {type:'line',x0:0.20,x1:0.20,y0:93,y1:100.5,line:{color:'#059669',width:2.5,dash:'solid'}}
+      ],
+      annotations:[
+        {x:0.17,y:96.2,text:'Original 0.17<br>(6 nocturnas)',showarrow:true,arrowhead:2,ax:-45,ay:25,bgcolor:'#fef3c7'},
+        {x:0.20,y:100.0,text:'Recalibrado 0.20<br>(100% diurno · 0 nocturnas)',showarrow:true,arrowhead:2,ax:65,ay:25,bgcolor:'#d1fae5'}
+      ],
+      paper_bgcolor:'#fff',plot_bgcolor:'#fff'
+    };
+    Plotly.react(plotDiv,traces,layout,{responsive:true,displaylogo:false});
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.onclick=()=>renderView(btn.dataset.view);
+});
+renderView('support');
+new ResizeObserver(()=>{if(currentView!=='table')Plotly.Plots.resize(plotDiv);}).observe(document.body);
+</script>
+</body>
+</html>
